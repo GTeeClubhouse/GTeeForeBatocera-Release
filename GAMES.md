@@ -1,8 +1,10 @@
 # GT game folders
 
-Start with one game you own. Find your **exact version** below and copy the whole extracted folder into `roms/goldentee/` on the Batocera share. On the Batocera PC, that's `/userdata/roms/goldentee/`.
+Use only game backups you own and have the right to use. Copy each complete, extracted game folder to `roms/goldentee/` on the Batocera share or `/userdata/roms/goldentee/` on the PC. Match the folder name and version exactly.
 
-Here's how LIVE 2017 should look. I've only shown `game.bin` and `pg_backup/` so you can check the folder layout. Keep the rest of the game files in place too.
+## Folder Structure
+
+The GT LIVE 2017 example shows the two required items at the top level of the game folder. Keep all other game files in place.
 
 ```text
 roms/goldentee/
@@ -11,13 +13,13 @@ roms/goldentee/
     └── pg_backup/
 ```
 
-If you open the version folder and see another folder with the same name, you're one level too deep. You should see `game.bin` right away. The installer checks the game and its database backup, so renaming a different version won't work.
+Avoid duplicate nested folders. GTee checks `game.bin` and the database backup in `pg_backup/` against the selected version. Renaming another version does not make it compatible.
 
-Wait for the copy to finish, then [run GTee from Ports](README.md#updates-and-new-games) to pick it up.
+After all transfers finish, follow the [online installation](README.md#online-install-recommended), [offline installation](README.md#offline-install) or [new game instructions](README.md#updates-and-new-games).
 
 ## GT LIVE
 
-Keep the extra dot after the `v` for 2013 and 2015. For years with two versions, the folder without `Titan` is the Nighthawk edition. You can have both installed.
+The 2013 and 2015 folder names include a period after `v`. For years with two versions, the folder without `Titan` is the Nighthawk edition. Both editions can be installed together.
 
 ```text
 Golden Tee Live 2007 v2.00.20
@@ -60,7 +62,7 @@ Golden Tee PGA TOUR 2027 v55.05.01
 
 ## Arcade Collection
 
-Yes, `Colletion` really is spelled that way in the original folder. Leave it as shown.
+Preserve the original spelling of `Colletion` in the folder name.
 
 ```text
 Arcade Colletion v1.05.03
