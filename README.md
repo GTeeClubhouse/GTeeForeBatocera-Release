@@ -83,21 +83,17 @@ New games may require internet access or the matching release ZIP in `roms/ports
 
 ## Launch and Controls
 
-Launch games from **GTee Fore Batocera** in the Batocera system menu.
-
-| Action | Input |
-|---|---|
-| Start | **1** or controller **Start** |
-| Add credit | **3** or **Space** |
-| Swing | Trackball, mouse or left analog stick |
-| Toggle Shot Shaper | Hold **Fly-by** for one second while aiming |
-| Exit after saving | **Esc** or **Hotkey + Start** |
+Select **GTee Fore Batocera** from the Batocera system menu, then select a game. GTee uses the controller mappings configured in Batocera.
 
 ## System Settings
 
 **Main Menu → Game Settings → Per System Advanced Configuration → GTee Fore Batocera**
 
-Configure gameplay, Shot Shaper by Cor094, graphics, trackball sensitivity and button assignments for all supported games. Select **Auto** to restore the default for an individual setting.
+- **Golden Tee Buttons** — Assign game actions to mapped Player 1 inputs.
+- **Controls** — Adjust trackball sensitivity, axis direction and analog stick response.
+- **Gameplay**, **Shot Shaper** by Cor094 and **Advanced Graphics** — Configure game options, the swing chart and graphics settings.
+
+Settings apply across supported games. Select **Auto** to restore an individual setting to its default.
 
 ## Troubleshooting
 
