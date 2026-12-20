@@ -178,11 +178,13 @@ def install(folder, scan=False):
     if scan:
         env['GTEE_SCAN_ONLY'] = '1'
     result = subprocess.run(['/bin/sh', str(folder/'Install GTee.sh')], cwd=folder,
-                            stdin=subprocess.DEVNULL, env=env)
+                            stdin=subprocess.DEVNULL, stdout=subprocess.PIPE,
+                            text=True, encoding='utf-8', errors='replace', env=env)
+    print(result.stdout, end='', flush=True)
     if scan and result.returncode == 42:
         return False
     require(result.returncode == 0, 'Installation stopped. Check system/logs/gtee/INSTALL.txt.')
-    return True
+    return result.stdout
 
 
 def scanner_record(scratch, meta):
@@ -214,6 +216,11 @@ def rescan(record, scratch, meta):
         mini.writestr('manifest.json', index)
     # The signed scanner checks its pinned index before using any entry.
     return install(folder, scan=True)
+
+
+def menu_entries():
+    games = ROOT / 'roms/goldentee'
+    return {p.name for p in games.glob('*.gtee') if p.is_file() and not p.is_symlink()}
 
 
 def update(scratch, scan_only=False):
@@ -254,7 +261,9 @@ def update(scratch, scan_only=False):
             'Older or conflicting release refused. No changes made.')
     build = meta['build']
     status(f'Checking game folders for GTee Fore Batocera build {build}...')
-    if previous != meta or not rescan(record, scratch, meta):
+    before = menu_entries()
+    report = rescan(record, scratch, meta) if previous == meta else False
+    if report is False:
         local = supplied(ZIP)
         if not (local and local.stat().st_size == meta['bytes'] and content_matches(local, meta)):
             local = None
@@ -279,28 +288,38 @@ def update(scratch, scan_only=False):
         source.unlink()
         scanner = scanner_record(scratch, meta)
         status(f'Installing build {build} and checking for new game folders...')
-        install(scratch)
+        report = install(scratch)
         write_atomic(record, scanner)
         if previous != meta:
             write_atomic(saved, envelope)
-    return finish(build, previous != meta, offline)
+    return finish(build, previous != meta, offline, before, report)
 
 
-def finish(build, installed, offline):
-    mode = 'Installed' if installed else ('Offline scan' if offline else 'Rescanned')
-    games = ROOT / 'roms/goldentee'
-    count = sum(1 for p in games.glob('*.gtee') if p.is_file() and not p.is_symlink())
-    summary = (f'{count} GTee menu ' + ('entry.' if count == 1 else 'entries.') if count else
-               'No GTee games yet. Copy a matching folder into roms/goldentee and run this again.')
-    log = ROOT / 'system/logs/gtee/INSTALL.txt'
-    if log.is_file() and log.resolve() == log and log.stat().st_size < 65536:
-        skipped = sum(line.startswith(b'Skipped incomplete') for line in log.read_bytes().splitlines())
-        if skipped:
-            summary = (summary if count else 'No complete games yet.') + (
-                f' Skipped {skipped}. Check system/logs/gtee/INSTALL.txt and run again after copying.')
+def finish(build, installed, offline, before, report):
+    # Count only new menu entries and folders skipped by this run.
+    current = menu_entries()
+    added = len(current - before)
+    prefix = 'Skipped incomplete or different game at roms/goldentee/'
+    skipped = len({line[len(prefix):].split('/', 1)[0] for line in report.splitlines() if line.startswith(prefix)})
+    def games(n):
+        return f'{n} Game' if n == 1 else f'{n} Games'
+
     refreshed = notify('/reloadgames')
-    return f'{mode} GTee Fore Batocera build {build}. {summary} ' + (
-        'Game list refresh requested.' if refreshed else 'Choose Game Settings > Update Games Lists.')
+    version = 'Updated to Build' if installed else 'Build'
+    message = (f'GTee Fore Batocera: {version} {build}. '
+               f'{games(added)} added, {games(skipped)} Skipped.')
+    if added or (current and (installed or not refreshed)):
+        message += ' UPDATE GAMELISTS to see changes.'
+    elif skipped:
+        message += ' Run again after copying finishes.'
+    elif not current:
+        message += ' Copy your games to roms/goldentee and run again.'
+    notify('/messagebox', message)
+    mode = 'Installed' if installed else ('Offline scan' if offline else 'Rescanned')
+    detail = f'{mode} build {build}. {games(len(current))} in the menu.'
+    if not refreshed:
+        detail += ' Choose Game Settings > Update Games Lists.'
+    return f'{message}\n{detail}'
 
 
 @contextmanager
@@ -350,7 +369,6 @@ def main():
             status(message)
             raise Stop(message) from None
         status(message)
-        notify('/messagebox', message)
         return 0
 
 
