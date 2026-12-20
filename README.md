@@ -1,9 +1,5 @@
 # GTee Fore Batocera
 
-I wanted to be able to scroll over to GT in Batocera, pick a year and play. That's what **GTee Fore Batocera** does. It's a launcher that puts GT LIVE, GT PGA TOUR and Arcade Collection together in one menu alongside your other systems.
-
-**Ports is where you install and update GTee. GTee Fore Batocera is where you play.**
-
 > **Disclaimer**
 >
 > Use only backups of games you legally own and have the right to use. I don't provide games, game data or original databases. GTee is independent of Incredible Technologies and the Batocera project.
