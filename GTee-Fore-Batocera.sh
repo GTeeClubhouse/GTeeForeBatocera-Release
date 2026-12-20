@@ -1,0 +1,271 @@
+#!/bin/sh
+# GTee Fore Batocera • Install, update and scan on Batocera 44.
+# Copy this one file to the Ports folder. This file contains only the public verification key.
+set -eu
+umask 077
+export PATH=/usr/bin:/bin
+exec /usr/bin/python3 -I -B - <<'GTEE_FORE'
+import base64, fcntl, hashlib, http.client, io, json, os, platform, re, shutil, ssl, stat
+import subprocess, sys, tempfile, time, urllib.error, urllib.parse, urllib.request, zipfile
+from pathlib import Path
+
+ROOT = Path('/userdata')
+CACHE = ROOT / 'system/gtee-updates'
+BASE = 'https://github.com/GTeeClubhouse/GTeeForeBatocera-Release/releases/'
+MANIFEST = 'GTee-Fore-Batocera.json'
+ZIP = 'GTee-Batocera-44.zip'
+KEY = b"""-----BEGIN PUBLIC KEY-----
+MCowBQYDK2VwAyEAvZEcJ3YbQ3/HiYMkBfm0v/ZMEF914G4jI2UhL0mjmjA=
+-----END PUBLIC KEY-----
+"""
+LIMITS = {'Install GTee.sh': 2 * 1024**2, 'README.txt': 2 * 1024**2,
+          'GTee.gteepack': 2 * 1024**3}
+OPENSSL = '/usr/bin/openssl'
+
+
+class Stop(Exception):
+    pass
+
+
+def require(ok, message):
+    if not ok:
+        raise Stop(message)
+
+
+def ordinary(path):
+    if not os.path.lexists(path):
+        return False
+    info = path.lstat()
+    require(stat.S_ISREG(info.st_mode) and info.st_nlink == 1 and info.st_uid == 0,
+            'Unexpected file in system/gtee-updates. Check the folder before retrying.')
+    return True
+
+
+def write_atomic(path, data):
+    ordinary(path)
+    with tempfile.TemporaryDirectory(dir=CACHE) as directory:
+        temp = Path(directory) / 'new'
+        with temp.open('xb') as stream:
+            stream.write(data)
+            stream.flush()
+            os.fsync(stream.fileno())
+        os.replace(temp, path)
+
+
+def status(message):
+    print(message, flush=True)
+    write_atomic(CACHE / 'UPDATE.txt',
+                 (time.strftime('%Y-%m-%d %H:%M:%S UTC\n', time.gmtime()) + message + '\n').encode())
+
+
+def allowed_url(url):
+    target = urllib.parse.urlsplit(url)
+    require(target.scheme == 'https' and target.netloc in
+            ('github.com', 'release-assets.githubusercontent.com', 'objects.githubusercontent.com'),
+            'Unexpected release download address.')
+
+
+class GitHubOnly(urllib.request.HTTPRedirectHandler):
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        allowed_url(newurl)
+        return super().redirect_request(req, fp, code, msg, headers, newurl)
+
+
+def download(url, stream, maximum, exact=False):
+    allowed_url(url)
+    transport = urllib.request.build_opener(urllib.request.ProxyHandler({}), GitHubOnly(),
+                                            urllib.request.HTTPSHandler(context=ssl.create_default_context()))
+    request = urllib.request.Request(url, headers={'User-Agent': 'GTee-Fore-Batocera/1',
+                                                    'Cache-Control': 'no-cache'})
+    with transport.open(request, timeout=45) as response:
+        allowed_url(response.geturl())
+        require(response.status == 200, 'Unexpected release response.')
+        size = 0
+        deadline = time.monotonic() + 1800
+        while True:
+            block = response.read(min(1024**2, maximum - size + 1))
+            if not block:
+                break
+            size += len(block)
+            require(size <= maximum, 'Release download exceeds the expected size.')
+            require(time.monotonic() < deadline, 'Release download timed out.')
+            stream.write(block)
+        require(size > 0 and (not exact or size == maximum), 'Incomplete download. Please retry.')
+
+
+def verify(data, scratch):
+    error = 'Release signature or manifest is invalid. No files installed.'
+    require(0 < len(data) <= 16384, error)
+    try:
+        envelope = json.loads(data)
+        require(type(envelope) is dict and set(envelope) == {'payload','signature'}, error)
+        body = base64.b64decode(envelope['payload'], validate=True)
+        sig = base64.b64decode(envelope['signature'], validate=True)
+        require(len(sig) == 64 and 0 < len(body) <= 4096, error)
+        (scratch/'public.pem').write_bytes(KEY)
+        (scratch/'manifest').write_bytes(body)
+        (scratch/'signature').write_bytes(sig)
+        result = subprocess.run([OPENSSL, 'pkeyutl', '-verify', '-pubin', '-inkey', 'public.pem',
+                                 '-rawin', '-in', 'manifest', '-sigfile', 'signature'],
+                                cwd=scratch, stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL,
+                                stderr=subprocess.DEVNULL, timeout=15)
+        require(result.returncode == 0, error)
+        meta = json.loads(body)
+        require(type(meta) is dict and set(meta) == {'schema','build','tag','asset','bytes','sha256'}, error)
+        build = meta['build']
+        require(type(meta['schema']) is int and meta['schema'] == 1 and
+                type(build) is int and 1 <= build <= 999999999 and meta['tag'] == f'v{build}' and
+                meta['asset'] == ZIP and type(meta['bytes']) is int and 0 < meta['bytes'] <= 2 * 1024**3 and
+                re.fullmatch('[0-9a-f]{64}', meta['sha256']), error)
+        return meta
+    except (ValueError, TypeError, RecursionError):
+        raise Stop(error) from None
+
+
+def matches(path, meta):
+    if not ordinary(path) or path.stat().st_size != meta['bytes']:
+        return False
+    return content_matches(path, meta)
+
+
+def content_matches(path, meta):
+    with path.open('rb') as source:
+        return hashlib.file_digest(source, 'sha256').hexdigest() == meta['sha256']
+
+
+def supplied(name):
+    """Optional signed release files copied into Ports for an offline first install."""
+    path = ROOT / 'roms/ports' / name
+    if path.is_file() and path.resolve(strict=True) == path and path.stat().st_nlink == 1:
+        return path
+    return None
+
+
+def unpack(path, meta, scratch):
+    with zipfile.ZipFile(path) as release:
+        entries = release.infolist()
+        require(len(entries) == len(LIMITS) and {e.filename for e in entries} == LIMITS.keys(),
+                'Unexpected release contents.')
+        for e in entries:
+            require(e.orig_filename == e.filename and 0 < e.file_size <= LIMITS[e.filename] and
+                    e.compress_type in (zipfile.ZIP_STORED, zipfile.ZIP_DEFLATED) and not e.flag_bits & 1 and
+                    stat.S_IFMT(e.external_attr >> 16) in (0, stat.S_IFREG), 'Invalid release member.')
+        require(shutil.disk_usage(CACHE).free > sum(e.file_size for e in entries) + 128 * 1024**2,
+                'Insufficient free space for installation.')
+        for e in entries:
+            with release.open(e) as source, (scratch / e.filename).open('xb') as target:
+                shutil.copyfileobj(source, target, 1024**2)
+    marker = f"GTee Fore Batocera installer {meta['build']},".encode()
+    require((scratch/'Install GTee.sh').read_bytes().count(marker) == 1, 'Installer version mismatch.')
+
+
+def notify(path, message=None):
+    # Local EmulationStation only. Never enable network access or restart the OS.
+    connection = http.client.HTTPConnection('127.0.0.1', 1234, timeout=4)
+    try:
+        connection.request('POST' if message else 'GET', path, message.encode() if message else None)
+        return connection.getresponse().status == 200
+    except (OSError, http.client.HTTPException):
+        return False
+    finally:
+        connection.close()
+
+
+def update(scratch):
+    saved, archive = CACHE / MANIFEST, CACHE / ZIP
+    previous = None
+    if ordinary(saved):
+        require(saved.stat().st_size <= 16384, 'Invalid cached release information.')
+        previous = verify(saved.read_bytes(), scratch)
+    status('Checking GTee Fore Batocera for updates...')
+    remote = io.BytesIO()
+    offline = False
+    try:
+        download(BASE + 'latest/download/' + MANIFEST, remote, 16384)
+    except (OSError, http.client.HTTPException, urllib.error.URLError):
+        offline = True
+        local = supplied(MANIFEST)
+        if local and local.stat().st_size <= 16384:
+            remote = io.BytesIO(local.read_bytes())
+            meta = verify(remote.getvalue(), scratch)
+        else:
+            require(previous and matches(archive, previous),
+                    'Cannot reach a signed release. Check the network, system clock and release page.')
+            meta = previous
+    else:
+        meta = verify(remote.getvalue(), scratch)
+    require(not previous or meta == previous or meta['build'] > previous['build'],
+            'Older or conflicting release refused. No changes made.')
+    build = meta['build']
+    source = archive
+    if not matches(archive, meta):
+        require(shutil.disk_usage(CACHE).free > meta['bytes'] + 128 * 1024**2,
+                'Insufficient free space for the download.')
+        local = supplied(ZIP)
+        if not (local and local.stat().st_size == meta['bytes'] and content_matches(local, meta)):
+            local = None
+        require(not offline or local, 'No verified ZIP available. Connect to the Internet or copy the matching ZIP into Ports.')
+        status(f'Preparing GTee Fore Batocera build {build}...')
+        source = scratch / ZIP
+        with source.open('xb') as out:
+            if local:
+                with local.open('rb') as src:
+                    shutil.copyfileobj(src, out, 1024**2)
+            else:
+                download(BASE + 'download/' + meta['tag'] + '/' + ZIP, out, meta['bytes'], exact=True)
+            out.flush()
+            os.fsync(out.fileno())
+        require(matches(source, meta), 'Download verification failed. No files installed.')
+    status(f'Installing build {build} and checking for new game folders...')
+    unpack(source, meta, scratch)
+    result = subprocess.run(['/bin/sh', str(scratch/'Install GTee.sh')], cwd=scratch,
+                            stdin=subprocess.DEVNULL, env={'PATH':'/usr/bin:/bin','HOME':'/userdata/system'})
+    require(result.returncode == 0, 'Installation stopped. See system/logs/gtee/INSTALL.txt.')
+    if source != archive:
+        os.replace(source, archive)
+    if previous != meta:
+        write_atomic(saved, remote.getvalue())
+    refreshed = notify('/reloadgames')
+    mode = 'Installed' if previous != meta else ('Offline scan' if offline else 'Rescanned')
+    return f'{mode} GTee Fore Batocera build {build}. ' + (
+        'Game list refresh requested.' if refreshed else 'Choose Game Settings > Update Games Lists.')
+
+
+def main():
+    require(os.geteuid() == 0 and platform.machine() == 'x86_64' and
+            Path('/usr/share/batocera/batocera.version').read_text().startswith('44 ') and
+            Path('/usr/share/batocera/batocera.arch').read_text().strip() in ('x86_64','x86-64-v3'),
+            'GTee Fore Batocera requires Batocera 44 on a 64-bit PC.')
+    require(CACHE.parent.resolve(strict=True) == CACHE.parent, 'Check the system directory.')
+    CACHE.mkdir(mode=0o700, exist_ok=True)
+    info = CACHE.lstat()
+    require(stat.S_ISDIR(info.st_mode) and info.st_uid == 0 and not info.st_mode & 0o077,
+            'Unexpected system/gtee-updates permissions.')
+    lock = os.open(CACHE, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW)
+    try:
+        fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+    except BlockingIOError:
+        raise Stop('Another GTee update is running.') from None
+    try:
+        with tempfile.TemporaryDirectory(dir=CACHE, prefix='stage-') as folder:
+            message = update(Path(folder))
+        status(message)
+        notify('/messagebox', message)
+        return 0
+    except Exception as exc:
+        message = str(exc) if isinstance(exc, Stop) else 'Update stopped. ' + type(exc).__name__ + '. Please retry.'
+        status(message)
+        raise Stop(message) from None
+    finally:
+        os.close(lock)
+
+
+if __name__ == '__main__':
+    try:
+        sys.exit(main())
+    except Exception as exc:
+        message = str(exc) if isinstance(exc, Stop) else 'GTee update stopped. ' + type(exc).__name__
+        print(message, file=sys.stderr)
+        notify('/messagebox', message)
+        sys.exit(1)
+GTEE_FORE
