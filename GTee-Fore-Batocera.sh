@@ -111,12 +111,13 @@ def verify(data, scratch):
                                 stderr=subprocess.DEVNULL, timeout=15)
         require(result.returncode == 0, error)
         meta = json.loads(body)
-        require(type(meta) is dict and set(meta) == {'schema','build','tag','asset','bytes','sha256'}, error)
+        require(type(meta) is dict and set(meta) == {'schema','build','tag','asset','bytes','sha256','scanner'}, error)
         build = meta['build']
         require(type(meta['schema']) is int and meta['schema'] == 1 and
                 type(build) is int and 1 <= build <= 999999999 and meta['tag'] == f'v{build}' and
                 meta['asset'] == ZIP and type(meta['bytes']) is int and 0 < meta['bytes'] <= 2 * 1024**3 and
-                re.fullmatch('[0-9a-f]{64}', meta['sha256']), error)
+                re.fullmatch('[0-9a-f]{64}', meta['sha256']) and
+                re.fullmatch('[0-9a-f]{64}', meta['scanner']), error)
         return meta
     except (ValueError, TypeError, RecursionError):
         raise Stop(error) from None
@@ -171,12 +172,56 @@ def notify(path, message=None):
         connection.close()
 
 
+def install(folder, scan=False):
+    env = {'PATH': '/usr/bin:/bin', 'HOME': '/userdata/system'}
+    if scan:
+        env['GTEE_SCAN_ONLY'] = '1'
+    result = subprocess.run(['/bin/sh', str(folder/'Install GTee.sh')], cwd=folder,
+                            stdin=subprocess.DEVNULL, env=env)
+    if scan and result.returncode == 42:
+        return False
+    require(result.returncode == 0, 'Installation stopped. See system/logs/gtee/INSTALL.txt.')
+    return True
+
+
+def scanner_record(scratch, meta):
+    # Store the current scanner and its index only. The download disappears with scratch.
+    script = (scratch/'Install GTee.sh').read_bytes()
+    require(hashlib.sha256(script).hexdigest() == meta['scanner'], 'Installer hash mismatch.')
+    with zipfile.ZipFile(scratch/'GTee.gteepack') as pack:
+        require(0 < pack.getinfo('manifest.json').file_size < 1024**2, 'Invalid game index.')
+        index = pack.read('manifest.json')
+    return json.dumps([base64.b64encode(part).decode('ascii') for part in (script, index)]).encode()
+
+
+def rescan(record, scratch, meta):
+    if not ordinary(record) or record.stat().st_size > 5 * 1024**2:
+        return False
+    try:
+        raw = json.loads(record.read_bytes())
+        if type(raw) is not list or len(raw) != 2:
+            return False
+        script, index = (base64.b64decode(part, validate=True) for part in raw)
+        if hashlib.sha256(script).hexdigest() != meta['scanner'] or not 0 < len(index) < 1024**2:
+            return False
+    except (ValueError, TypeError, RecursionError):
+        return False
+    folder = scratch/'scan'
+    folder.mkdir()
+    (folder/'Install GTee.sh').write_bytes(script)
+    with zipfile.ZipFile(folder/'GTee.gteepack', 'x') as mini:
+        mini.writestr('manifest.json', index)
+    # The signed scanner checks its pinned index before using any entry.
+    return install(folder, scan=True)
+
+
 def update(scratch):
-    saved, archive = CACHE / MANIFEST, CACHE / ZIP
+    saved, record = CACHE / MANIFEST, CACHE / 'scanner.json'
     previous = None
     if ordinary(saved):
-        require(saved.stat().st_size <= 16384, 'Invalid cached release information.')
+        require(saved.stat().st_size <= 16384, 'Invalid installed release information.')
         previous = verify(saved.read_bytes(), scratch)
+    ordinary(record)
     status('Checking GTee Fore Batocera for updates...')
     remote = io.BytesIO()
     offline = False
@@ -188,23 +233,24 @@ def update(scratch):
         if local and local.stat().st_size <= 16384:
             remote = io.BytesIO(local.read_bytes())
             meta = verify(remote.getvalue(), scratch)
+            if previous and meta['build'] < previous['build']:
+                meta = previous
         else:
-            require(previous and matches(archive, previous),
-                    'Cannot reach a signed release. Check the network, system clock and release page.')
+            require(previous, 'Cannot reach a signed release. Check the network, system clock and release page.')
             meta = previous
     else:
         meta = verify(remote.getvalue(), scratch)
     require(not previous or meta == previous or meta['build'] > previous['build'],
             'Older or conflicting release refused. No changes made.')
     build = meta['build']
-    source = archive
-    if not matches(archive, meta):
-        require(shutil.disk_usage(CACHE).free > meta['bytes'] + 128 * 1024**2,
-                'Insufficient free space for the download.')
+    status(f'Checking game folders for GTee Fore Batocera build {build}...')
+    if previous != meta or not rescan(record, scratch, meta):
         local = supplied(ZIP)
         if not (local and local.stat().st_size == meta['bytes'] and content_matches(local, meta)):
             local = None
-        require(not offline or local, 'No verified ZIP available. Connect to the Internet or copy the matching ZIP into Ports.')
+        require(not offline or local, 'Connect to the Internet to install new games or supply the signed ZIP in Ports.')
+        require(shutil.disk_usage(CACHE).free > meta['bytes'] + 128 * 1024**2,
+                'Insufficient free space for the download.')
         status(f'Preparing GTee Fore Batocera build {build}...')
         source = scratch / ZIP
         with source.open('xb') as out:
@@ -216,15 +262,14 @@ def update(scratch):
             out.flush()
             os.fsync(out.fileno())
         require(matches(source, meta), 'Download verification failed. No files installed.')
-    status(f'Installing build {build} and checking for new game folders...')
-    unpack(source, meta, scratch)
-    result = subprocess.run(['/bin/sh', str(scratch/'Install GTee.sh')], cwd=scratch,
-                            stdin=subprocess.DEVNULL, env={'PATH':'/usr/bin:/bin','HOME':'/userdata/system'})
-    require(result.returncode == 0, 'Installation stopped. See system/logs/gtee/INSTALL.txt.')
-    if source != archive:
-        os.replace(source, archive)
-    if previous != meta:
-        write_atomic(saved, remote.getvalue())
+        unpack(source, meta, scratch)
+        source.unlink()
+        scanner = scanner_record(scratch, meta)
+        status(f'Installing build {build} and checking for new game folders...')
+        install(scratch)
+        write_atomic(record, scanner)
+        if previous != meta:
+            write_atomic(saved, remote.getvalue())
     refreshed = notify('/reloadgames')
     mode = 'Installed' if previous != meta else ('Offline scan' if offline else 'Rescanned')
     return f'{mode} GTee Fore Batocera build {build}. ' + (
