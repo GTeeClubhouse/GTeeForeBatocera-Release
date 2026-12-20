@@ -4,9 +4,10 @@
 set -eu
 umask 077
 export PATH=/usr/bin:/bin
-exec /usr/bin/python3 -I -B - <<'GTEE_FORE'
+exec /usr/bin/python3 -I -B - "$@" <<'GTEE_FORE'
 import base64, fcntl, hashlib, http.client, io, json, os, platform, re, shutil, ssl, stat
 import subprocess, sys, tempfile, time, urllib.error, urllib.parse, urllib.request, zipfile
+from contextlib import contextmanager
 from pathlib import Path
 
 ROOT = Path('/userdata')
@@ -180,7 +181,7 @@ def install(folder, scan=False):
                             stdin=subprocess.DEVNULL, env=env)
     if scan and result.returncode == 42:
         return False
-    require(result.returncode == 0, 'Installation stopped. See system/logs/gtee/INSTALL.txt.')
+    require(result.returncode == 0, 'Installation stopped. Check system/logs/gtee/INSTALL.txt.')
     return True
 
 
@@ -215,31 +216,40 @@ def rescan(record, scratch, meta):
     return install(folder, scan=True)
 
 
-def update(scratch):
+def update(scratch, scan_only=False):
     saved, record = CACHE / MANIFEST, CACHE / 'scanner.json'
     previous = None
     if ordinary(saved):
         require(saved.stat().st_size <= 16384, 'Invalid installed release information.')
         previous = verify(saved.read_bytes(), scratch)
     ordinary(record)
-    status('Checking GTee Fore Batocera for updates...')
-    remote = io.BytesIO()
-    offline = False
-    try:
-        download(BASE + 'latest/download/' + MANIFEST, remote, 16384)
-    except (OSError, http.client.HTTPException, urllib.error.URLError):
-        offline = True
-        local = supplied(MANIFEST)
-        if local and local.stat().st_size <= 16384:
-            remote = io.BytesIO(local.read_bytes())
-            meta = verify(remote.getvalue(), scratch)
-            if previous and meta['build'] < previous['build']:
-                meta = previous
-        else:
-            require(previous, 'Cannot reach a signed release. Check the network, system clock and release page.')
-            meta = previous
+    meta, envelope, offline = previous, None, False
+    if scan_only:
+        require(previous, 'Run GTeeForeBatocera without --scan once to install the signed release.')
     else:
-        meta = verify(remote.getvalue(), scratch)
+        status('Checking GTee Fore Batocera for updates...')
+        remote = io.BytesIO()
+        try:
+            download(BASE + 'latest/download/' + MANIFEST, remote, 16384)
+        except (OSError, http.client.HTTPException) as exc:
+            if isinstance(exc, urllib.error.HTTPError):
+                exc.close()
+            offline = True
+            local = supplied(MANIFEST)
+            if local:
+                require(local.stat().st_size <= 16384, 'Invalid release file in Ports.')
+                envelope = local.read_bytes()
+                candidate = verify(envelope, scratch)
+                if not previous or candidate['build'] >= previous['build']:
+                    meta = candidate
+            elif not previous:
+                if isinstance(exc, urllib.error.HTTPError) and exc.code == 404:
+                    raise Stop('The Ports script is installed. No signed GTee download is available yet. '
+                               'Run GTeeForeBatocera again when the release is posted.') from None
+                raise Stop('Cannot reach a signed release. Check the network, system clock and release page.') from None
+        else:
+            envelope = remote.getvalue()
+            meta = verify(envelope, scratch)
     require(not previous or meta == previous or meta['build'] > previous['build'],
             'Older or conflicting release refused. No changes made.')
     build = meta['build']
@@ -258,7 +268,10 @@ def update(scratch):
                 with local.open('rb') as src:
                     shutil.copyfileobj(src, out, 1024**2)
             else:
-                download(BASE + 'download/' + meta['tag'] + '/' + ZIP, out, meta['bytes'], exact=True)
+                try:
+                    download(BASE + 'download/' + meta['tag'] + '/' + ZIP, out, meta['bytes'], exact=True)
+                except (OSError, http.client.HTTPException):
+                    raise Stop(f'Could not download build {build}. Reconnect or copy its {ZIP} into Ports.') from None
             out.flush()
             os.fsync(out.fileno())
         require(matches(source, meta), 'Download verification failed. No files installed.')
@@ -269,40 +282,76 @@ def update(scratch):
         install(scratch)
         write_atomic(record, scanner)
         if previous != meta:
-            write_atomic(saved, remote.getvalue())
+            write_atomic(saved, envelope)
+    return finish(build, previous != meta, offline)
+
+
+def finish(build, installed, offline):
+    mode = 'Installed' if installed else ('Offline scan' if offline else 'Rescanned')
+    games = ROOT / 'roms/goldentee'
+    count = sum(1 for p in games.glob('*.gtee') if p.is_file() and not p.is_symlink())
+    summary = (f'{count} GTee menu ' + ('entry.' if count == 1 else 'entries.') if count else
+               'No GTee games yet. Copy a matching folder into roms/goldentee and run this again.')
+    log = ROOT / 'system/logs/gtee/INSTALL.txt'
+    if log.is_file() and log.resolve() == log and log.stat().st_size < 65536:
+        skipped = sum(line.startswith(b'Skipped incomplete') for line in log.read_bytes().splitlines())
+        if skipped:
+            summary = (summary if count else 'No complete games yet.') + (
+                f' Skipped {skipped}. Check system/logs/gtee/INSTALL.txt and run again after copying.')
     refreshed = notify('/reloadgames')
-    mode = 'Installed' if previous != meta else ('Offline scan' if offline else 'Rescanned')
-    return f'{mode} GTee Fore Batocera build {build}. ' + (
+    return f'{mode} GTee Fore Batocera build {build}. {summary} ' + (
         'Game list refresh requested.' if refreshed else 'Choose Game Settings > Update Games Lists.')
 
 
+@contextmanager
+def locked(directory, message):
+    fd = os.open(directory, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW)
+    try:
+        try:
+            fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except BlockingIOError:
+            raise Stop(message) from None
+        yield
+    finally:
+        os.close(fd)
+
+
 def main():
+    if sys.argv[1:] == ['--help']:
+        print('Usage: GTeeForeBatocera.sh [--scan]\n'
+              'Install or update GTee and scan your game folders.\n'
+              '--scan skips the update check and uses the installed version.')
+        return 0
+    require(sys.argv[1:] in ([], ['--scan']), 'Usage: GTeeForeBatocera.sh [--scan]')
+    image = Path('/usr/share/batocera')
     require(os.geteuid() == 0 and platform.machine() == 'x86_64' and
-            Path('/usr/share/batocera/batocera.version').read_text().startswith('44 ') and
-            Path('/usr/share/batocera/batocera.arch').read_text().strip() in ('x86_64','x86-64-v3'),
+            (image/'batocera.version').is_file() and (image/'batocera.arch').is_file() and
+            (image/'batocera.version').read_text().startswith('44 ') and
+            (image/'batocera.arch').read_text().strip() in ('x86_64','x86-64-v3'),
             'GTee Fore Batocera requires Batocera 44 on a 64-bit PC.')
     require(CACHE.parent.resolve(strict=True) == CACHE.parent, 'Check the system directory.')
     CACHE.mkdir(mode=0o700, exist_ok=True)
     info = CACHE.lstat()
     require(stat.S_ISDIR(info.st_mode) and info.st_uid == 0 and not info.st_mode & 0o077,
             'Unexpected system/gtee-updates permissions.')
-    lock = os.open(CACHE, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW)
-    try:
-        fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
-    except BlockingIOError:
-        raise Stop('Another GTee update is running.') from None
-    try:
-        with tempfile.TemporaryDirectory(dir=CACHE, prefix='stage-') as folder:
-            message = update(Path(folder))
+    with locked(CACHE, 'Another GTee update is running.'):
+        try:
+            games = ROOT / 'roms/goldentee'
+            require(games.resolve() == games and games.parent.is_dir(), 'Check your roms/goldentee folder.')
+            if not games.exists():
+                games.mkdir()
+                games.chmod(0o755)
+            # Share the launcher's lock so SSH cannot replace a running game's files.
+            with locked(games, 'Close the running GTee game and try again.'), \
+                    tempfile.TemporaryDirectory(dir=CACHE, prefix='stage-') as folder:
+                message = update(Path(folder), scan_only=bool(sys.argv[1:]))
+        except Exception as exc:
+            message = str(exc) if isinstance(exc, Stop) else 'Update stopped. ' + type(exc).__name__ + '. Please retry.'
+            status(message)
+            raise Stop(message) from None
         status(message)
         notify('/messagebox', message)
         return 0
-    except Exception as exc:
-        message = str(exc) if isinstance(exc, Stop) else 'Update stopped. ' + type(exc).__name__ + '. Please retry.'
-        status(message)
-        raise Stop(message) from None
-    finally:
-        os.close(lock)
 
 
 if __name__ == '__main__':

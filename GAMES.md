@@ -1,10 +1,23 @@
 # GT game folders
 
-Use the name exactly as shown for your version. The installer checks the executable and database backup inside each matching folder. Renaming a different edition will not make it compatible.
+Start with one game you own. Find your **exact version** below and copy the whole extracted folder into `roms/goldentee/` on the Batocera share. On the Batocera PC, that's `/userdata/roms/goldentee/`.
 
-Put complete, extracted folders directly under `roms/goldentee/`. Keep the original contents, including `game.bin` and `pg_backup/`, in place. Wait for transfers to finish before scanning.
+Here's how LIVE 2017 should look. I've only shown `game.bin` and `pg_backup/` so you can check the folder layout. Keep the rest of the game files in place too.
+
+```text
+roms/goldentee/
+└── Golden Tee Live 2017 v12.04.05/
+    ├── game.bin
+    └── pg_backup/
+```
+
+If you open the version folder and see another folder with the same name, you're one level too deep. You should see `game.bin` right away. The installer checks the game and its database backup, so renaming a different version won't work.
+
+Wait for the copy to finish, then [run GTee from Ports](README.md#updates-and-new-games) to pick it up.
 
 ## GT LIVE
+
+Keep the extra dot after the `v` for 2013 and 2015. For years with two versions, the folder without `Titan` is the Nighthawk edition. You can have both installed.
 
 ```text
 Golden Tee Live 2007 v2.00.20
@@ -34,6 +47,8 @@ Golden Tee Live 2026 v20.05.06
 
 ## GT PGA TOUR
 
+For 2023–2024, use the version marked `(REPACK)`, including the parentheses in the folder name.
+
 ```text
 Golden Tee PGA TOUR 2021 v50.05.00
 Golden Tee PGA TOUR 2022 v51.05.19
@@ -45,7 +60,7 @@ Golden Tee PGA TOUR 2027 v55.05.01
 
 ## Arcade Collection
 
-The original folder name has a spelling error. Keep it as shown.
+Yes, `Colletion` really is spelled that way in the original folder. Leave it as shown.
 
 ```text
 Arcade Colletion v1.05.03
