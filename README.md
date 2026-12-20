@@ -66,6 +66,10 @@ Keep all three files in `roms/ports/` for future offline scans.
 
 ## Updates and New Games
 
+The Ports installer shows the installed and available builds, current games, new games and installation progress. The completion message reports games added and skipped.
+
+The installer saves one verified release ZIP in `system/gtee-updates/`. New games use the launcher files and artwork from that ZIP. An existing installation without a valid saved ZIP may download the current build once to add game support.
+
 | Task | Procedure |
 |---|---|
 | Add games | Copy the [supported folders](GAMES.md) to `roms/goldentee/`. Run **Ports → GTeeForeBatocera**, then update the game lists. |
@@ -75,7 +79,7 @@ Keep all three files in `roms/ports/` for future offline scans.
 
 ### Scan Without Updating
 
-New games may require internet access or the matching release ZIP in `roms/ports/`.
+This command uses the installed build. If the saved ZIP is missing or damaged, new games require internet access or the matching release ZIP in `roms/ports/`.
 
 ```sh
 /bin/sh /userdata/roms/ports/GTeeForeBatocera.sh --scan

@@ -23,6 +23,237 @@ LIMITS = {'Install GTee.sh': 2 * 1024**2, 'README.txt': 2 * 1024**2,
           'GTee.gteepack': 2 * 1024**3}
 OPENSSL = '/usr/bin/openssl'
 
+# Batocera 44 provides pygame. Keep display and input handling separate so a
+# slow disk, network timeout or unavailable display cannot block installation.
+PROGRESS_UI = r"""
+import hashlib, json, os, sys, time, zipfile
+from pathlib import Path
+os.environ['PYGAME_HIDE_SUPPORT_PROMPT'] = '1'
+import pygame as pg
+
+start = float(sys.argv[1])
+root = Path('/userdata')
+roms = root/'roms/goldentee'
+pg.display.init()
+pg.font.init()
+pg.display.set_caption('GTee Fore Batocera')
+screen = pg.display.set_mode((0,0), pg.NOFRAME)
+pg.mouse.set_visible(False)
+width,height = screen.get_size()
+scale = min(width/1280,height/720)
+left,top = (width-1280*scale)/2,(height-720*scale)/2
+
+def px(n):
+    return round(n*scale)
+
+def rect(x,y,w,h):
+    return pg.Rect(round(left)+px(x),round(top)+px(y),px(w),px(h))
+
+def box(x,y,w,h,color,radius=10):
+    pg.draw.rect(screen,color,rect(x,y,w,h),border_radius=px(radius))
+
+def face(size,weight='Regular'):
+    path = Path('/usr/share/emulationstation/themes/es-theme-carbon/art/fonts')/('Cabin-'+weight+'.ttf')
+    return pg.font.Font(str(path) if path.is_file() else None,max(10,px(size)))
+
+big,heading,normal,small = face(36,'Bold'),face(27,'Bold'),face(23),face(19)
+white,muted,blue,gold = '#f4f7ff','#adbed5','#74c9ff','#ffc84e'
+
+def text(label,x,y,font=normal,color=white,limit=550,right=False):
+    label = str(label)
+    if font.size(label)[0] > px(limit):
+        while label and font.size(label+'...')[0] > px(limit):
+            label = label[:-1]
+        label += '...'
+    image = font.render(label,True,color)
+    screen.blit(image,(round(left)+px(x)-(image.get_width() if right else 0),round(top)+px(y)))
+
+def read_logo():
+    path = roms/'images/gtee-clubhouse.png'
+    try:
+        if path.is_file() and path.resolve() == path and path.stat().st_size == 1341736:
+            raw = path.read_bytes()
+            if hashlib.sha256(raw).hexdigest() == '207a519165530a6fc234955b897a08ec8f7da6eb5e5207aa7090cfa743c6acac':
+                import io
+                return pg.transform.smoothscale(pg.image.load(io.BytesIO(raw)),(px(256),px(92)))
+    except (OSError, ValueError, pg.error):
+        pass
+
+def short(name):
+    return name.removeprefix('Golden Tee ').removesuffix('.gtee')
+
+def game_list(x,title,items,color,empty,elapsed):
+    box(x,332,540,300,'#13253e',16)
+    text(title,x+26,351,heading)
+    text(len(items),x+514,351,heading,color,right=True)
+    box(x+26,399,488,2,'#30445f')
+    if not items:
+        text(empty,x+27,421,normal,muted,480)
+        return
+    pages = (len(items)+4)//5
+    page = int(elapsed//6)%pages
+    if pages > 1:
+        text(f'{page+1} / {pages}',x+404,355,small,muted,right=True)
+    for i,item in enumerate(items[page*5:page*5+5]):
+        box(x+27,426+i*41,7,7,color)
+        text(short(item),x+48,414+i*41,normal,white,463)
+
+def adding(pack_path):
+    # Read only the verified release index. Count new files after the installer
+    # publishes them. The signed installer still decides which folders qualify.
+    targets = {}
+    with zipfile.ZipFile(pack_path) as pack:
+        index = json.loads(pack.read('manifest.json'))
+        item = index['files']['system/configs/gtee/catalog.json']
+        catalog = json.loads(b''.join(pack.read(key) for key in item['parts']))['goldentee']
+        for t in index['titles']:
+            marker = t['marker']
+            folder = roms/t['folder']
+            if (roms/marker).exists() or not all((folder/k).is_file() for k in t['inputs']):
+                continue
+            paths = [roms/marker,root/'system/emulators/gtee'/t['kit'],root/'system/emulators/gtee'/t['profile']]
+            paths.extend(roms/name for name in catalog[marker]['art'].values())
+            targets[marker] = [p for p in paths if not p.exists()]
+    return targets
+
+os.set_blocking(0,False)
+pending = b''
+state = dict(label='Starting installer',installed='Checking',latest='Checking',games=[],new=[])
+clock = pg.time.Clock()
+logo = targets = None
+last_check = -1
+files,complete = [],0
+while True:
+    try:
+        chunk = os.read(0,65536)
+        if not chunk:
+            break
+        *lines,pending = (pending+chunk).split(b'\n')
+        for line in lines:
+            state.update(json.loads(line))
+    except BlockingIOError:
+        pass
+    if any(e.type == pg.QUIT for e in pg.event.get()):
+        break
+    elapsed = time.monotonic()-start
+    if targets is None and state.get('pack'):
+        try:
+            targets = adding(state['pack'])
+            state['new'] = sorted(targets)
+            files = [p for paths in targets.values() for p in paths]
+        except (OSError, KeyError, ValueError, zipfile.BadZipFile):
+            targets = {}
+    if files and elapsed-last_check >= .6:
+        complete = sum(p.is_file() for p in files)
+        last_check = elapsed
+    screen.fill('#091525')
+    if logo:
+        screen.blit(logo,rect(85,32,256,92))
+    else:
+        text('GTee Fore Batocera',86,55,big)
+    if state.get('current'):
+        text('Up to date',485,62,heading,blue,200)
+    text('INSTALLED BUILD',730,45,small,muted)
+    text(state['installed'],730,72,big,white,208)
+    text(state.get('source','LATEST BUILD'),989,45,small,muted)
+    text(state['latest'],989,72,big,blue,205)
+    box(86,152,1108,156,'#152c48',16)
+    text(state['label'],114,175,big,white,845)
+    done,total = state.get('done',0),state.get('total',0)
+    detail = 'Please wait. File transfers can slow this step.'
+    if total:
+        detail = f'{done/1048576:.1f} of {total/1048576:.1f} MiB'
+    elif files and state.get('installing') and complete:
+        done,total = complete,len(files)
+        detail = f'{done} of {total} new game files installed'
+    elif state.get('installing'):
+        detail = 'Checking game files and preparing artwork.'
+    box(114,237,1052,10,'#304c6c')
+    if total:
+        percent = min(1, done/total)
+        text(f'{int(percent*100)}%',1166,178,heading,gold,right=True)
+        if done:
+            box(114,237,1052*percent,10,gold)
+    else:
+        box(114+850*abs(elapsed%3-1.5)/1.5,237,202,10,gold)
+    text(detail,114,262,small,muted,860)
+    minutes,seconds = divmod(int(elapsed),60)
+    text(f'Elapsed  {minutes:02d}:{seconds:02d}',1166,262,small,muted,right=True)
+    game_list(86,'Current games',state['games'],blue,'No games installed',elapsed)
+    game_list(654,state.get('list_title','Adding games'),state['new'],gold,
+              state.get('empty','Checking game folders...'),elapsed)
+    text('Keep Batocera on until the installer finishes.',86,660,small,muted)
+    text('GTee Fore Batocera',1194,660,small,muted,right=True)
+    pg.display.flip()
+    if logo is None:
+        logo = read_logo() or False
+    clock.tick(12)
+pg.display.quit()
+"""
+
+display = None
+last_step = None
+
+
+def from_ports():
+    try:
+        args = (Path('/proc') / str(os.getppid()) / 'cmdline').read_bytes().split(b'\0')
+        return (b'/usr/bin/batocera-launch' in args and
+                (b'-system',b'ports') in zip(args,args[1:]))
+    except OSError:
+        return False
+
+
+@contextmanager
+def progress_screen():
+    global display
+    child = None
+    try:
+        if from_ports():
+            try:
+                child = subprocess.Popen([sys.executable, '-I', '-B', '-c', PROGRESS_UI, str(time.monotonic())],
+                                         stdin=subprocess.PIPE, stdout=subprocess.DEVNULL, bufsize=0)
+                os.set_blocking(child.stdin.fileno(), False)
+                display = child
+            except OSError:
+                pass
+        yield
+    finally:
+        display = None
+        if child is not None:
+            child.stdin.close()
+            try:
+                child.wait(timeout=0.5)
+            except subprocess.TimeoutExpired:
+                child.kill()
+                child.wait()
+
+
+def progress(label, done=0, total=0, **changes):
+    global last_step
+    if display is None:
+        if __name__ == '__main__':
+            for key, title in [('installed','Installed build'),('latest',changes.get('source','Build').title()),
+                               ('games','Current games'),('new',changes.get('list_title','Adding games'))]:
+                if key in changes:
+                    value = changes[key]
+                    if isinstance(value,list):
+                        value = ', '.join(n.removesuffix('.gtee') for n in value if n.isprintable()) or 'None'
+                    print(f'{title}: {value}', flush=True)
+            if total:
+                step = (label, done*10//total)
+                if step != last_step:
+                    print(f'{label}  {done*100//total}%  ({done/1048576:.1f} of {total/1048576:.1f} MiB)', flush=True)
+                    last_step = step
+        return
+    try:
+        changes.update(label=label,done=done,total=total)
+        data = (json.dumps(changes,ensure_ascii=True)+'\n').encode()
+        if len(data) <= 4096:  # Single atomic, non-blocking pipe write on Linux.
+            display.stdin.write(data)
+    except OSError:
+        pass
+
 
 class Stop(Exception):
     pass
@@ -42,21 +273,31 @@ def ordinary(path):
     return True
 
 
-def write_atomic(path, data):
+def write_atomic(path, data, *, sync=True):
     ordinary(path)
     with tempfile.TemporaryDirectory(dir=CACHE) as directory:
         temp = Path(directory) / 'new'
         with temp.open('xb') as stream:
             stream.write(data)
             stream.flush()
-            os.fsync(stream.fileno())
+            if sync:
+                os.fsync(stream.fileno())
         os.replace(temp, path)
 
 
 def status(message):
     print(message, flush=True)
     write_atomic(CACHE / 'UPDATE.txt',
-                 (time.strftime('%Y-%m-%d %H:%M:%S UTC\n', time.gmtime()) + message + '\n').encode())
+                 (time.strftime('%Y-%m-%d %H:%M:%S UTC\n', time.gmtime()) + message + '\n').encode(),
+                 sync=False)
+
+
+def copy_progress(source, target, label, length, offset=0):
+    while block := source.read(1024**2):
+        target.write(block)
+        offset += len(block)
+        progress(label, offset, length)
+    return offset
 
 
 def allowed_url(url):
@@ -72,7 +313,7 @@ class GitHubOnly(urllib.request.HTTPRedirectHandler):
         return super().redirect_request(req, fp, code, msg, headers, newurl)
 
 
-def download(url, stream, maximum, exact=False):
+def download(url, stream, maximum, exact=False, *, label='Downloading GTee'):
     allowed_url(url)
     transport = urllib.request.build_opener(urllib.request.ProxyHandler({}), GitHubOnly(),
                                             urllib.request.HTTPSHandler(context=ssl.create_default_context()))
@@ -91,6 +332,8 @@ def download(url, stream, maximum, exact=False):
             require(size <= maximum, 'Release download exceeds the expected size.')
             require(time.monotonic() < deadline, 'Release download timed out.')
             stream.write(block)
+            if exact:
+                progress(label, size, maximum)
         require(size > 0 and (not exact or size == maximum), 'Incomplete download. Please retry.')
 
 
@@ -143,7 +386,47 @@ def supplied(name):
     return None
 
 
-def unpack(path, meta, scratch):
+def package(scratch, meta, offline, same_build):
+    # A scan normally needs only the index. Check the saved ZIP against the
+    # signed size and digest only when the installer actually needs more files.
+    cached = CACHE / ZIP
+    if ordinary(cached) and cached.stat().st_size == meta['bytes']:
+        progress('Verifying saved package')
+        if content_matches(cached, meta):
+            status(f"Using saved package for build {meta['build']}...")
+            return cached
+
+    local = supplied(ZIP)
+    if local:
+        progress('Checking offline package')
+        if local.stat().st_size != meta['bytes'] or not content_matches(local, meta):
+            local = None
+    require(not offline or local, 'Connect to the Internet to install new games or supply the signed ZIP in Ports.')
+    require(shutil.disk_usage(CACHE).free > meta['bytes'] + 128 * 1024**2,
+            'Insufficient free space for the package.')
+    source = scratch / ZIP
+    with source.open('xb') as out:
+        if local:
+            with local.open('rb') as src:
+                copy_progress(src, out, 'Copying offline package', meta['bytes'])
+        else:
+            label = 'Downloading game support files' if same_build else 'Downloading GTee'
+            status(f"{label} for build {meta['build']}...")
+            progress(label, 0, meta['bytes'])
+            try:
+                download(BASE + 'download/' + meta['tag'] + '/' + ZIP, out, meta['bytes'],
+                         exact=True, label=label)
+            except (OSError, http.client.HTTPException):
+                raise Stop(f"Could not download build {meta['build']}. Reconnect or copy its {ZIP} into Ports.") from None
+        progress('Saving installation package')
+        out.flush()
+        os.fsync(out.fileno())
+    progress('Verifying installation package')
+    require(matches(source, meta), 'Download verification failed. No files installed.')
+    return source
+
+
+def unpack(path, meta, scratch, label='Unpacking GTee'):
     with zipfile.ZipFile(path) as release:
         entries = release.infolist()
         require(len(entries) == len(LIMITS) and {e.filename for e in entries} == LIMITS.keys(),
@@ -152,11 +435,13 @@ def unpack(path, meta, scratch):
             require(e.orig_filename == e.filename and 0 < e.file_size <= LIMITS[e.filename] and
                     e.compress_type in (zipfile.ZIP_STORED, zipfile.ZIP_DEFLATED) and not e.flag_bits & 1 and
                     stat.S_IFMT(e.external_attr >> 16) in (0, stat.S_IFREG), 'Invalid release member.')
-        require(shutil.disk_usage(CACHE).free > sum(e.file_size for e in entries) + 128 * 1024**2,
+        length = sum(e.file_size for e in entries)
+        require(shutil.disk_usage(CACHE).free > length + 128 * 1024**2,
                 'Insufficient free space for installation.')
+        offset = 0
         for e in entries:
             with release.open(e) as source, (scratch / e.filename).open('xb') as target:
-                shutil.copyfileobj(source, target, 1024**2)
+                offset = copy_progress(source, target, label, length, offset)
     marker = f"GTee Fore Batocera installer {meta['build']},".encode()
     require((scratch/'Install GTee.sh').read_bytes().count(marker) == 1, 'Installer version mismatch.')
 
@@ -188,7 +473,7 @@ def install(folder, scan=False):
 
 
 def scanner_record(scratch, meta):
-    # Store the current scanner and its index only. The download disappears with scratch.
+    # Keep the small scanner and index separate for quick scans without accessing the ZIP.
     script = (scratch/'Install GTee.sh').read_bytes()
     require(hashlib.sha256(script).hexdigest() == meta['scanner'], 'Installer hash mismatch.')
     with zipfile.ZipFile(scratch/'GTee.gteepack') as pack:
@@ -215,7 +500,15 @@ def rescan(record, scratch, meta):
     with zipfile.ZipFile(folder/'GTee.gteepack', 'x') as mini:
         mini.writestr('manifest.json', index)
     # The signed scanner checks its pinned index before using any entry.
-    return install(folder, scan=True)
+    report = install(folder, scan=True)
+    if report is False:
+        # Exit 42 means the signed scanner verified the index and needs the ZIP.
+        games = ROOT / 'roms/goldentee'
+        pending = [t['marker'] for t in json.loads(index).get('titles', [])
+                   if not (games/t['marker']).exists() and
+                   all((games/t['folder']/name).is_file() for name in t['inputs'])]
+        progress('Preparing game files', new=sorted(pending), empty='No new games detected')
+    return report
 
 
 def menu_entries():
@@ -224,6 +517,8 @@ def menu_entries():
 
 
 def update(scratch, scan_only=False):
+    before = menu_entries()
+    progress('Reading installed version', games=sorted(before)[:40])
     saved, record = CACHE / MANIFEST, CACHE / 'scanner.json'
     previous = None
     if ordinary(saved):
@@ -231,6 +526,7 @@ def update(scratch, scan_only=False):
         previous = verify(saved.read_bytes(), scratch)
     ordinary(record)
     meta, envelope, offline = previous, None, False
+    progress('Checking for updates', installed=previous['build'] if previous else 'None')
     if scan_only:
         require(previous, 'Run GTeeForeBatocera without --scan once to install the signed release.')
     else:
@@ -260,38 +556,29 @@ def update(scratch, scan_only=False):
     require(not previous or meta == previous or meta['build'] > previous['build'],
             'Older or conflicting release refused. No changes made.')
     build = meta['build']
+    same_build = previous == meta
+    progress('Checking game folders', latest=build, current=same_build and not offline and not scan_only,
+             source='SCAN BUILD' if scan_only else ('OFFLINE BUILD' if offline else 'LATEST BUILD'))
     status(f'Checking game folders for GTee Fore Batocera build {build}...')
-    before = menu_entries()
-    report = rescan(record, scratch, meta) if previous == meta else False
+    report = rescan(record, scratch, meta) if same_build else False
     if report is False:
-        local = supplied(ZIP)
-        if not (local and local.stat().st_size == meta['bytes'] and content_matches(local, meta)):
-            local = None
-        require(not offline or local, 'Connect to the Internet to install new games or supply the signed ZIP in Ports.')
-        require(shutil.disk_usage(CACHE).free > meta['bytes'] + 128 * 1024**2,
-                'Insufficient free space for the download.')
-        status(f'Preparing GTee Fore Batocera build {build}...')
-        source = scratch / ZIP
-        with source.open('xb') as out:
-            if local:
-                with local.open('rb') as src:
-                    shutil.copyfileobj(src, out, 1024**2)
-            else:
-                try:
-                    download(BASE + 'download/' + meta['tag'] + '/' + ZIP, out, meta['bytes'], exact=True)
-                except (OSError, http.client.HTTPException):
-                    raise Stop(f'Could not download build {build}. Reconnect or copy its {ZIP} into Ports.') from None
-            out.flush()
-            os.fsync(out.fileno())
-        require(matches(source, meta), 'Download verification failed. No files installed.')
-        unpack(source, meta, scratch)
-        source.unlink()
+        source = package(scratch, meta, offline, same_build)
+        unpack(source, meta, scratch, 'Unpacking game support files' if same_build else 'Unpacking GTee')
         scanner = scanner_record(scratch, meta)
-        status(f'Installing build {build} and checking for new game folders...')
+        progress('Installing games and artwork', pack=str(scratch/'GTee.gteepack'),
+                 installing=True, empty='No new games detected')
+        status('Installing game support files and artwork...' if same_build else
+               f'Installing build {build} and checking for new game folders...')
         report = install(scratch)
-        write_atomic(record, scanner)
-        if previous != meta:
+        progress('Saving build information', installing=False)
+        if not ordinary(record) or record.stat().st_size != len(scanner) or record.read_bytes() != scanner:
+            write_atomic(record, scanner)
+        if not same_build:
             write_atomic(saved, envelope)
+        if source != CACHE / ZIP:
+            # Promote one verified package only after a successful installation.
+            ordinary(CACHE / ZIP)
+            os.replace(source, CACHE / ZIP)
     return finish(build, previous != meta, offline, before, report)
 
 
@@ -304,7 +591,9 @@ def finish(build, installed, offline, before, report):
     def games(n):
         return f'{n} Game' if n == 1 else f'{n} Games'
 
-    refreshed = notify('/reloadgames')
+    progress('Updating game list', installed=build, new=sorted(current-before)[:40],
+             list_title='Games added', empty='No new games added')
+    refreshed = notify('/reloadgames') if added or installed else True
     version = 'Updated to Build' if installed else 'Build'
     message = (f'GTee Fore Batocera: {version} {build}. '
                f'{games(added)} added, {games(skipped)} Skipped.')
@@ -361,7 +650,7 @@ def main():
                 games.mkdir()
                 games.chmod(0o755)
             # Share the launcher's lock so SSH cannot replace a running game's files.
-            with locked(games, 'Close the running GTee game and try again.'), \
+            with locked(games, 'Close the running GTee game and try again.'), progress_screen(), \
                     tempfile.TemporaryDirectory(dir=CACHE, prefix='stage-') as folder:
                 message = update(Path(folder), scan_only=bool(sys.argv[1:]))
         except Exception as exc:
