@@ -1,6 +1,6 @@
 # GTee Fore Batocera
 
-GTee Fore Batocera is a launcher for GT LIVE, GT PGA TOUR and Arcade Collection. It adds a dedicated Batocera menu with artwork and metadata for [30 supported editions](GAMES.md).
+GTee Fore Batocera is a launcher for GT LIVE, GT PGA TOUR and Arcade Collection. It adds a dedicated Batocera menu with artwork and metadata for [31 supported editions](GAMES.md), including GT LIVE 2006.
 
 > **Disclaimer**
 >
@@ -95,6 +95,8 @@ After the first installation, use this command to scan game folders with the ins
 
 Select **GTee Fore Batocera** from the Batocera system menu, then select a game. GTee uses the controller mappings configured in Batocera.
 
+With the default controls, insert a coin with **3**, **Space**, **RB** or a tap of **View**. Press **1**, **A** or **Start** to begin. Pull back and roll forward with the trackball, mouse or left stick to swing. Wait for the game to save, then press **Esc** or hold **View** and press **Start** to exit.
+
 ## System Settings
 
 **Main Menu → Game Settings → Per System Advanced Configuration → GTee Fore Batocera**
@@ -105,11 +107,14 @@ Select **GTee Fore Batocera** from the Batocera system menu, then select a game.
 
 Settings apply across supported games. Select **Auto** to restore an individual setting to its default.
 
+GT LIVE 2006 supports the graphics presets and trackball settings. Shot Shaper, clothing and equipment options start with GT LIVE 2007. For a first test in 2006, try Coral Vista or Heather Pointe and play through the second tee. Exit normally before checking your credit balance on the next launch.
+
 ## Troubleshooting
 
 - **No progress screen** — Batocera may display its logo while the Ports script starts. If the menu returns without a message, check the timestamp and status in `system/gtee-updates/UPDATE.txt`.
 - **Skipped game** — Verify the [folder name and version](GAMES.md) and confirm the transfer is complete. Run **Ports → GTeeForeBatocera** again.
 - **Missing menu** — Select **Game Settings → Update Games Lists**. Restart EmulationStation if needed.
+- **Game returns to the menu** — Open `system/logs/gtee/LATEST.log` on the share. Include the Batocera image, game, controller and last visible screen in your report. Some 2013+ desktops restrict access to the display. The standard Batocera 44 PC image is the tested alternative.
 - **Logs** — `system/logs/gtee/INSTALL.txt` lists skipped games. `system/gtee-updates/UPDATE.txt` records the last update.
 
 [Report an issue](https://github.com/GTeeClubhouse/GTeeForeBatocera-Release/issues) · [Buy me Coffee](https://ko-fi.com/N4N32AC2LY)

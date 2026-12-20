@@ -22,6 +22,7 @@ After all transfers finish, follow the [online installation](README.md#online-in
 The 2013 and 2015 folder names include a period after `v`. For years with two versions, the folder without `Titan` is the Nighthawk edition. Both editions can be installed together.
 
 ```text
+Golden Tee Live 2006 v1.00.48
 Golden Tee Live 2007 v2.00.20
 Golden Tee Live 2008 v3.00.12
 Golden Tee Live 2009 v4.00.07
