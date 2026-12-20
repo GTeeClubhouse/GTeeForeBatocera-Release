@@ -1,111 +1,108 @@
 # GTee Fore Batocera
 
+GTee Fore Batocera is a launcher for GT LIVE, GT PGA TOUR and Arcade Collection on 64-bit PCs running Batocera 44. It adds supported games, artwork and metadata to a dedicated Batocera menu.
+
 > **Disclaimer**
 >
-> Use only backups of games you legally own and have the right to use. I don't provide games, game data or original databases. GTee is independent of Incredible Technologies and the Batocera project.
+> Use only backups of games you legally own and have the right to use. No games, game data or original databases are included. GTee is independent of Incredible Technologies and the Batocera project.
 
-**[Online Install (Recommended)](#online-install-recommended)** · **[Offline Install](#offline-install)** · **[Game folder names](GAMES.md)**
+[Game Files](#game-files) · [Online Install (Recommended)](#online-install-recommended) · [Offline Install](#offline-install) · [Updates and New Games](#updates-and-new-games)
 
-## What works
+## Game Files
 
-- **Batocera 44 on a 64-bit PC.** I've tested the standard image at 1080p with AMD and NVIDIA graphics. I've also checked the install and game menu on the 2013+ image with an AMD APU. I still need to test gameplay on that one.
-- **[30 game versions](GAMES.md)** covering 23 GT LIVE editions from 2007 through 2026, six GT PGA TOUR editions from 2021 through 2027 and Arcade Collection. Tests reached a course in all 29 golf games and gameplay in all six Arcade Collection modes. Full rounds and performance still need more testing.
-- **Your controls.** Swing with a trackball, mouse or the left stick on a controller. With the stick, pull back partway, hold it there, then push forward to swing.
-- **Offline play.** GTee handles the database setup and keeps saves separate for each edition. Your original game folders stay intact.
-- **Artwork and game info.** You get a poster, box art, marquee, background and game details for each matching game. On the stock Carbon theme, you'll see the GTee Clubhouse logo on the system carousel and above your games. GTee leaves your custom art, descriptions and favorites alone.
+Use an ext4 data partition. An additional 4 GiB of free space is recommended for installation and updates.
 
-## Copy your games first
+| Directory | Batocera | Windows network share |
+|---|---|---|
+| Games | `/userdata/roms/goldentee/` | `\\BATOCERA\share\roms\goldentee` |
+| Installer | `/userdata/roms/ports/` | `\\BATOCERA\share\roms\ports` |
 
-One game is enough. If you have LIVE 2017, I'd start there. You can install GTee before you copy your games. Just run it again from Ports once the files are there. Use an ext4 data partition. I recommend **4 GiB free in addition to your games** so there's room for temporary files during larger updates.
+Create `goldentee` if needed. Copy each complete, extracted [game folder](GAMES.md) into this directory. Preserve the exact folder name. Each game folder must contain `game.bin` and `pg_backup/` at its top level.
 
-1. In Windows File Explorer, open `\\BATOCERA\share`. If you're on Batocera, press **F1** and open `/userdata`. Both take you to the same files.
-2. Create `roms/goldentee` if it's missing. Copy your **complete, extracted** [game folder](GAMES.md) into it. You should see `game.bin` and `pg_backup` as soon as you open that game's folder.
-3. Wait for the copy to finish. Close any running games and choose **one** of the two install methods below.
+Complete all file transfers and close running games before installation.
 
 ## Online Install (Recommended)
 
-**If your Batocera PC has internet, this is how I'd do it.** Pick one option below. GTee downloads everything it needs from GitHub.
+Internet access is required on the Batocera PC. Select one installation method.
 
-### Install manually
+<a id="install-manually"></a>
 
-1. Right-click [GTeeForeBatocera.sh](https://raw.githubusercontent.com/GTeeClubhouse/GTeeForeBatocera-Release/main/GTeeForeBatocera.sh) and choose **Save link as**. Save just that one file in `roms/ports/`. Make sure it ends in `.sh` without an extra `.txt`.
-2. On Batocera, choose **Game Settings → Update Games Lists**.
-3. Open **Ports → GTeeForeBatocera** and let it finish.
-4. Choose **Game Settings → Update Games Lists** again. Open **GTee Fore Batocera** and pick a game.
+### Manual Installation
 
-### Install through SSH or the Batocera terminal
+1. Right-click [GTeeForeBatocera.sh](https://raw.githubusercontent.com/GTeeClubhouse/GTeeForeBatocera-Release/main/GTeeForeBatocera.sh) and select **Save link as**. Save the file in `roms/ports/` with the `.sh` extension.
+2. Select **Game Settings → Update Games Lists**.
+3. Run **Ports → GTeeForeBatocera** to download and install the latest signed release.
+4. Select **Game Settings → Update Games Lists** again.
 
-**From another computer**, open a terminal and connect to your Batocera PC. If you've renamed it, use its name or IP address in place of `batocera`. Here's [Batocera's SSH guide](https://wiki.batocera.org/access_the_batocera_via_ssh) if you need it.
+<a id="install-through-ssh-or-the-batocera-terminal"></a>
 
-```sh
-ssh root@batocera
-```
+### SSH or Local Terminal
 
-**Already at your Batocera PC?** Skip SSH. Press **F1** and open **Applications → xterm**.
+- **Local terminal** — Press **F1** and open **Applications → xterm**.
+- **[SSH](https://wiki.batocera.org/access_the_batocera_via_ssh)** — Connect from another computer with `ssh root@batocera`. Replace `batocera` with the hostname or IP address if needed.
 
-Paste this command into the Batocera terminal or your SSH session. It puts `GTeeForeBatocera.sh` in Ports and runs it for you.
+Run this command in either session to install and execute the Ports script.
 
 ```sh
 curl -qfsSL --proto '=https' --proto-redir '=https' --max-time 90 https://raw.githubusercontent.com/GTeeClubhouse/GTeeForeBatocera-Release/main/install.sh | /bin/sh
 ```
 
-When it finishes, choose **Game Settings → Update Games Lists**. Open **GTee Fore Batocera** and pick a game.
+After installation, select **Game Settings → Update Games Lists**.
 
 ## Offline Install
 
-**No internet on your Batocera PC?** Use another computer to download these three files. You can bring them over on a USB drive.
+Download all three files on a computer with internet access. The ZIP and JSON files must come from the [same release](https://github.com/GTeeClubhouse/GTeeForeBatocera-Release/releases/latest).
 
-| Download | What to do |
+- [GTeeForeBatocera.sh](https://raw.githubusercontent.com/GTeeClubhouse/GTeeForeBatocera-Release/main/GTeeForeBatocera.sh)
+- [GTee-Batocera-44.zip](https://github.com/GTeeClubhouse/GTeeForeBatocera-Release/releases/latest/download/GTee-Batocera-44.zip)
+- [GTee-Fore-Batocera.json](https://github.com/GTeeClubhouse/GTeeForeBatocera-Release/releases/latest/download/GTee-Fore-Batocera.json)
+
+1. Copy all three files to `roms/ports/`. Preserve the filenames and leave the ZIP compressed.
+2. Select **Game Settings → Update Games Lists**.
+3. Run **Ports → GTeeForeBatocera**.
+4. Select **Game Settings → Update Games Lists** again.
+
+Keep all three files in `roms/ports/` for future offline scans.
+
+## Updates and New Games
+
+| Task | Procedure |
 |---|---|
-| [GTeeForeBatocera.sh](https://raw.githubusercontent.com/GTeeClubhouse/GTeeForeBatocera-Release/main/GTeeForeBatocera.sh) | Right-click the file name and choose **Save link as**. |
-| [GTee-Batocera-44.zip](https://github.com/GTeeClubhouse/GTeeForeBatocera-Release/releases/latest/download/GTee-Batocera-44.zip) | Download the ZIP and leave it closed. |
-| [GTee-Fore-Batocera.json](https://github.com/GTeeClubhouse/GTeeForeBatocera-Release/releases/latest/download/GTee-Fore-Batocera.json) | Save this file with the ZIP so GTee can verify it. |
+| Add games | Copy the [supported folders](GAMES.md) to `roms/goldentee/`. Run **Ports → GTeeForeBatocera**, then update the game lists. |
+| Online update | Run **Ports → GTeeForeBatocera** to check for updates and scan game folders. |
+| Offline update | Repeat the [offline installation](#offline-install) with the latest files. |
+| Update the Ports script | Replace `GTeeForeBatocera.sh` or repeat the [SSH or terminal installation](#ssh-or-local-terminal). |
 
-1. Copy all three files into `roms/ports/` on Batocera. Keep the file names exactly as shown. The ZIP and JSON have to come from the [same release](https://github.com/GTeeClubhouse/GTeeForeBatocera-Release/releases/latest).
-2. Choose **Game Settings → Update Games Lists**.
-3. Open **Ports → GTeeForeBatocera** and let it finish.
-4. Choose **Game Settings → Update Games Lists** again. Open **GTee Fore Batocera** and pick a game.
+### Scan Without Updating
 
-Leave all three files in Ports so you can add more games offline. To update offline, repeat these steps with the latest files.
-
-## Updates and new games
-
-**Adding another game?** Copy the next [matching folder](GAMES.md) into `roms/goldentee/` and run **Ports → GTeeForeBatocera** again. The same entry checks for GTee updates and scans your folders. Leave your games, settings and saves where they are.
-
-If you prefer the terminal, run the installed script to check for updates and games.
+New games may require internet access or the matching release ZIP in `roms/ports/`.
 
 ```sh
-/bin/sh /userdata/roms/ports/GTeeForeBatocera.sh
+/bin/sh /userdata/roms/ports/GTeeForeBatocera.sh --scan
 ```
 
-To keep your installed version and just scan for games, add `--scan` to that command. A new game may still need GTee files from GitHub or the matching release ZIP in Ports.
+## Launch and Controls
 
-To update the Ports script itself, replace `GTeeForeBatocera.sh` with the latest file or repeat the SSH install command. To install just the script over SSH and run it later, change the end of the command from `/bin/sh` to `/bin/sh -s -- --install-only`.
+Launch games from **GTee Fore Batocera** in the Batocera system menu.
 
-## Play
-
-Open **GTee Fore Batocera** and pick your game. If the menu doesn't show up, choose **Game Settings → Update Games Lists** and restart EmulationStation if needed.
-
-Press **1** on the keyboard or **Start** on your controller. Need a credit? Press **3** or **Space**. Once the game finishes saving, press **Esc** or **Hotkey + Start** to go back to Batocera.
-
-## Set up GTee for all your games
-
-Once the GTee system is installed, open **Main Menu → Game Settings → Per System Advanced Configuration → GTee Fore Batocera**. Choose a setting, back out of the menu and start a game. GTee uses these choices for every supported edition. Choose **Auto** to undo a change.
-
-| Menu | What you can change |
+| Action | Input |
 |---|---|
-| Gameplay | Adjust difficulty where supported. LIVE 2017 has Home Edition, clothing and equipment options. Arcade Collection has Raw Talk and Poker. |
-| Shot Shaper | Pick a position and size for the swing chart by Cor094. Hold Fly-by for one second to toggle it while aiming. Tap for a normal fly-by. |
-| Advanced Graphics | Set render resolution, graphics quality and a frame limit. PGA TOUR keeps its 1080p scene even if you choose 720p. |
-| Controls | Set horizontal and vertical trackball speed separately, reverse an axis or tune the stick for swings and putting. Start at 100% on both axes. Setting one to 0% stops it. |
-| Golden Tee Buttons | Assign Player 1 buttons for golf. Use a different button for each action and keep Hotkey + Start free to exit. |
+| Start | **1** or controller **Start** |
+| Add credit | **3** or **Space** |
+| Swing | Trackball, mouse or left analog stick |
+| Toggle Shot Shaper | Hold **Fly-by** for one second while aiming |
+| Exit after saving | **Esc** or **Hotkey + Start** |
 
-## Still missing a game?
+## System Settings
 
-**Games added** counts just the new games from this run. To see them, choose **Game Settings → Update Games Lists**.
+**Main Menu → Game Settings → Per System Advanced Configuration → GTee Fore Batocera**
 
-**Game Skipped?** Let it finish copying and run **Ports → GTeeForeBatocera** again. Already done copying? Check the [folder name and version](GAMES.md) and make sure you copied the whole folder, including `pg_backup`. LIVE 2006 isn't ready yet.
+Configure gameplay, Shot Shaper by Cor094, graphics, trackball sensitivity and button assignments for all supported games. Select **Auto** to restore the default for an individual setting.
 
-On the share, `system/gtee-updates/UPDATE.txt` shows the last update result. `system/logs/gtee/INSTALL.txt` lists the matches and any incomplete or different files. When [reporting an issue](https://github.com/GTeeClubhouse/GTeeForeBatocera-Release/issues), include the game version, Batocera image, graphics card and what happened. Keep game files, saves and full logs private.
+## Troubleshooting
 
-[Buy me Coffee](https://ko-fi.com/N4N32AC2LY)
+- **Skipped game** — Verify the [folder name and version](GAMES.md) and confirm the transfer is complete. Run **Ports → GTeeForeBatocera** again.
+- **Missing menu** — Select **Game Settings → Update Games Lists**. Restart EmulationStation if needed.
+- **Logs** — `system/logs/gtee/INSTALL.txt` lists skipped games. `system/gtee-updates/UPDATE.txt` records the last update.
+
+[Report an issue](https://github.com/GTeeClubhouse/GTeeForeBatocera-Release/issues) · [Buy me Coffee](https://ko-fi.com/N4N32AC2LY)
