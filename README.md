@@ -1,6 +1,6 @@
 # GTee Fore Batocera
 
-GTee Fore Batocera is a launcher for GT LIVE, GT PGA TOUR and Arcade Collection. It adds a dedicated Batocera menu with artwork and metadata for [31 supported editions](GAMES.md), including GT LIVE 2006.
+GTee Fore Batocera adds a dedicated Batocera menu for GT LIVE, GT PGA TOUR, Arcade Collection, Power Putt, Silver Strike and Target Toss Pro. It includes artwork and metadata for [40 supported editions](GAMES.md).
 
 > **Disclaimer**
 >
@@ -79,7 +79,7 @@ Keep `GTeeForeBatocera.sh` in `roms/ports/`. After a successful install, GTee sa
 
 ### Installation Progress
 
-**Ports → GTeeForeBatocera** shows the current game list, games being added and progress during download, unpacking and installation. The completion message counts only games added or skipped during that scan.
+**Ports → GTeeForeBatocera** shows the current game list, new games and progress during download, unpacking and installation. The completion screen lists how many games the scan added or skipped. The menu total includes games already installed.
 
 **Up to date** means the installed build matches the latest release. New games still need launcher files and artwork. GTee reuses the verified ZIP in `system/gtee-updates/`. If that ZIP is missing or damaged, GTee uses a matching ZIP from `roms/ports/` or downloads the current package once.
 
@@ -95,9 +95,9 @@ After the first installation, use this command to scan game folders with the ins
 
 Select **GTee Fore Batocera** from the Batocera system menu, then select a game. GTee uses the controller mappings configured in Batocera.
 
-With the default controls, insert a coin with **3**, **Space**, **RB** or a tap of **View**. Press **1**, **A** or **Start** to begin. Pull back and roll forward with the trackball, mouse or left stick to swing. Wait for the game to save, then press **Esc** or hold **View** and press **Start** to exit.
+Use the mapped **Start** and **Coin** controls for player selection and credits. Use a trackball, mouse or analog stick for swings, putts and throws. The **Golden Tee Buttons** settings include the **Service Menu** assignment. Wait for the game to save before exiting.
 
-In build 153, press **Player 1 LB**, **button 5** on a numbered USB controller or `[` on a keyboard to open the service menu. If you changed the button assignment, use the button mapped to **Service Menu**. The separate momentary Service switch is still available on `C`.
+**Silver Strike X** can display a trackball warning with digital directional input. Play continues, but the game excludes the score from statistics and leaderboards. Use a trackball or analog stick for bowling.
 
 ## System Settings
 
@@ -109,20 +109,22 @@ In build 153, press **Player 1 LB**, **button 5** on a numbered USB controller o
 
 Back out of the system menu to save your choices, then launch a game. Use this menu even if the same options appear on a game's page. Select **Auto** to restore an individual setting to its default.
 
-| Option | Where it applies in build 153 |
-|---|---|
-| Difficulty | All 30 golf editions. **Auto selects 3.** GT LIVE 2006 and 2007 use three skill levels. Choose 1–2 for low, 3 for medium or 4–5 for high. |
-| Clothing and equipment | All 30 golf editions, including GT LIVE 2006 and GT LIVE 2025 Nighthawk. |
-| Home Edition | Golf editions from GT LIVE 2013 onward. |
-| Shot Shaper | Golf editions from GT LIVE 2007 onward. |
+| Option | Auto | Function |
+|---|---|---|
+| Difficulty | 3 | Sets GT golf difficulty. GT LIVE 2006 and 2007 use the middle skill level. |
+| Home Edition | On | Enables Free Play and selects Home Edition where available. |
+| Unlock All Clothing | On | Makes all golfer clothing available for offline play. |
+| Unlock All Equipment | On | Makes all clubs and balls available for offline play. |
+| Raw Talk | Off | Enables adult commentary in Arcade Collection. |
+| Poker | On | Enables poker in Arcade Collection. |
+| Shot Shaper | Off | Displays the swing path in supported GT golf games. Hold **Fly-by** for one second to toggle the chart during play. |
 
-For a first test in GT LIVE 2006, try Coral Vista or Heather Pointe and play through the second tee. Exit normally before checking your credit balance on the next launch.
+The standalone Power Putt, Silver Strike and Target Toss Pro games use their own gameplay settings.
 
 ## Troubleshooting
 
 - **No progress screen** — Batocera may display its logo while the Ports script starts. If the menu returns without a message, check the timestamp and status in `system/gtee-updates/UPDATE.txt`.
 - **Existing file differs** — The installer stopped to protect a file it could not identify. Check the path and installer version in `system/logs/gtee/INSTALL.txt`. Run **Ports → GTeeForeBatocera** online to check for the latest signed update. If it stops again, keep the file and include the log in your report.
-- **GT LIVE 2010** — This edition exited during startup on a Beelink AMD test PC running the 2013+ image. It started on the NVIDIA test PC.
 - **Skipped game** — Verify the [folder name and version](GAMES.md) and confirm the transfer is complete. Run **Ports → GTeeForeBatocera** again.
 - **Missing menu** — Select **Game Settings → Update Games Lists**. Restart EmulationStation if needed.
 - **Game returns to the menu** — Open `system/logs/gtee/LATEST.log` on the share. Include the Batocera image, game, controller and last visible screen in your report. Some 2013+ desktops restrict access to the display. The standard Batocera 44 PC image is the tested alternative.

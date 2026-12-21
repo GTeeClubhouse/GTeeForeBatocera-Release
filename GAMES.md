@@ -69,6 +69,28 @@ Preserve the original spelling of `Colletion` in the folder name.
 Arcade Colletion v1.05.03
 ```
 
-## MAME
+## Power Putt
 
-Keep MAME archives and their dependencies in the normal Batocera `roms/mame/` folder. Their controls and emulator settings remain separate.
+```text
+Power Putt Live 2012 v1.01.08
+Power Putt Live 2013 v2.01.10
+```
+
+## Silver Strike
+
+For Silver Strike X, use the folder named `Silver Strike Bowling v3.05.05`. Keep the lowercase `(repack)` suffix for Silver Strike LIVE.
+
+```text
+Silver Strike Bowling v1.01.10
+Silver Strike 2007 Bowler's Club v1.00.22
+Silver Strike 2009 Bowler's Club v2.00.13
+Silver Strike Bowling v3.05.05
+Silver Strike Bowling Live v3.02.07 (repack)
+```
+
+## Target Toss Pro
+
+```text
+Target Toss Pro Bags v1.00.10
+Target Toss Pro Lawn Darts & Bags v2.00.05
+```
