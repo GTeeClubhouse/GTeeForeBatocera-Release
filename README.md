@@ -97,6 +97,8 @@ Select **GTee Fore Batocera** from the Batocera system menu, then select a game.
 
 With the default controls, insert a coin with **3**, **Space**, **RB** or a tap of **View**. Press **1**, **A** or **Start** to begin. Pull back and roll forward with the trackball, mouse or left stick to swing. Wait for the game to save, then press **Esc** or hold **View** and press **Start** to exit.
 
+In build 153, press **Player 1 LB**, **button 5** on a numbered USB controller or `[` on a keyboard to open the service menu. If you changed the button assignment, use the button mapped to **Service Menu**. The separate momentary Service switch is still available on `C`.
+
 ## System Settings
 
 **Main Menu → Game Settings → Per System Advanced Configuration → GTee Fore Batocera**
@@ -105,13 +107,22 @@ With the default controls, insert a coin with **3**, **Space**, **RB** or a tap 
 - **Controls** — Adjust trackball sensitivity, axis direction and analog stick response.
 - **Gameplay**, **Shot Shaper** by Cor094 and **Advanced Graphics** — Configure game options, the swing chart and graphics settings.
 
-Settings apply across supported games. Select **Auto** to restore an individual setting to its default.
+Back out of the system menu to save your choices, then launch a game. Use this menu even if the same options appear on a game's page. Select **Auto** to restore an individual setting to its default.
 
-GT LIVE 2006 supports the graphics presets and trackball settings. Shot Shaper, clothing and equipment options start with GT LIVE 2007. For a first test in 2006, try Coral Vista or Heather Pointe and play through the second tee. Exit normally before checking your credit balance on the next launch.
+| Option | Where it applies in build 153 |
+|---|---|
+| Difficulty | All 30 golf editions. **Auto selects 3.** GT LIVE 2006 and 2007 use three skill levels. Choose 1–2 for low, 3 for medium or 4–5 for high. |
+| Clothing and equipment | All 30 golf editions, including GT LIVE 2006 and GT LIVE 2025 Nighthawk. |
+| Home Edition | Golf editions from GT LIVE 2013 onward. |
+| Shot Shaper | Golf editions from GT LIVE 2007 onward. |
+
+For a first test in GT LIVE 2006, try Coral Vista or Heather Pointe and play through the second tee. Exit normally before checking your credit balance on the next launch.
 
 ## Troubleshooting
 
 - **No progress screen** — Batocera may display its logo while the Ports script starts. If the menu returns without a message, check the timestamp and status in `system/gtee-updates/UPDATE.txt`.
+- **Existing file differs** — The installer stopped to protect a file it could not identify. Check the path and installer version in `system/logs/gtee/INSTALL.txt`. Run **Ports → GTeeForeBatocera** online to check for the latest signed update. If it stops again, keep the file and include the log in your report.
+- **GT LIVE 2010** — This edition exited during startup on a Beelink AMD test PC running the 2013+ image. It started on the NVIDIA test PC.
 - **Skipped game** — Verify the [folder name and version](GAMES.md) and confirm the transfer is complete. Run **Ports → GTeeForeBatocera** again.
 - **Missing menu** — Select **Game Settings → Update Games Lists**. Restart EmulationStation if needed.
 - **Game returns to the menu** — Open `system/logs/gtee/LATEST.log` on the share. Include the Batocera image, game, controller and last visible screen in your report. Some 2013+ desktops restrict access to the display. The standard Batocera 44 PC image is the tested alternative.
