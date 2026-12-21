@@ -1,10 +1,30 @@
-# GT game folders
+# GT game folders and compatibility
 
 Use only game backups you own and have the right to use. Copy each complete, extracted game folder to `roms/goldentee/` on the Batocera share or `/userdata/roms/goldentee/` on the PC. Match the folder name and version exactly.
 
+[GT LIVE](#gt-live) · [GT PGA TOUR](#gt-pga-tour) · [Arcade Collection](#arcade-collection) · [Power Putt](#power-putt) · [Silver Strike](#silver-strike) · [Target Toss Pro](#target-toss-pro)
+
+## Hardware and known issues
+
+All 40 editions have reached gameplay in testing across multiple builds. Coverage varies by game and PC. A folder match only means the installer recognizes that edition.
+
+| Tested PC | Batocera 44 image | Build 155 testing at 1080p |
+|---|---|---|
+| Intel Core i7-6700K with NVIDIA GeForce RTX 2070 SUPER | Standard x86-64 | All eight updated games reached selection or play. Silver Strike X ran from read-only storage. |
+| AMD Ryzen 7 5800H with integrated Radeon graphics | 2013+ | All eight updated games reached selection or play. Bowling scored a roll and Bags counted a practice throw. |
+
+These checks used simulated controls and temporary saves. Full rounds, other CPU and GPU combinations and long-term score retention still need testing. Some PCs using the Batocera 2013+ image can show a black screen at launch. The standard PC image is another tested option. [Troubleshooting](README.md#troubleshooting)
+
+- **GT golf** — Leave [Home Edition on Auto](README.md#system-settings) for Free Play in LIVE 2006–2012 and Home Edition in later LIVE and PGA TOUR games.
+- **Silver Strike Bowling 1.01.10** — Build 155 fixes a startup crash on the Radeon test PC. Bowling reached the lane and scored a roll on both PCs.
+- **GT LIVE 2018 and 2019** — The test PC with Radeon graphics showed a Cooling System icon before player selection. The cause is still under investigation. If you see it, include your PC model and Batocera image in your report.
+- **Arcade Collection** — Its six modes share one entry. Auto selects Free Play. Use a trackball or analog stick for bowling.
+- **Silver Strike and Target Toss Pro** — Auto selects Free Play in all seven editions. Use a trackball or analog stick for Silver Strike X. A digital throw can exclude the score from statistics and leaderboards.
+- **Power Putt** — The two standalone editions use their own credit settings. Use the [Coin control](README.md#launch-and-controls) if prompted.
+
 ## Folder Structure
 
-The GT LIVE 2017 example shows the two required items at the top level of the game folder. Keep all other game files in place.
+Open your game folder once. You should see both items shown below. Keep all other files and subfolders in place.
 
 ```text
 roms/goldentee/
@@ -13,7 +33,7 @@ roms/goldentee/
     └── pg_backup/
 ```
 
-Avoid duplicate nested folders. GTee checks `game.bin` and the database backup in `pg_backup/` against the selected version. Renaming another version does not make it compatible.
+Avoid duplicate nested folders. GTee checks `game.bin` and the database backup in `pg_backup/` against the selected version. Use the matching original files even if another edition has a similar name.
 
 After all transfers finish, follow the [online installation](README.md#online-install-recommended), [offline installation](README.md#offline-install) or [new game instructions](README.md#updates-and-new-games).
 
@@ -63,7 +83,7 @@ Golden Tee PGA TOUR 2027 v55.05.01
 
 ## Arcade Collection
 
-Preserve the original spelling of `Colletion` in the folder name.
+Keep the original spelling of `Colletion`. One folder covers Classic Bowling, Spare Challenge, Flash Bowling, Power Putt, Lawn Darts and Bags.
 
 ```text
 Arcade Colletion v1.05.03
