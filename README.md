@@ -8,7 +8,7 @@ Play GT LIVE, GT PGA TOUR, Arcade Collection, Power Putt, Silver Strike and Targ
 
 [Prepare your games](#game-files) · [Install online](#online-install-recommended) · [Install offline](#offline-install) · [Update or add games](#updates-and-new-games) · [Controls](#launch-and-controls) · [Settings](#system-settings) · [Get help](#troubleshooting)
 
-**[Build 156](https://github.com/GTeeClubhouse/GTeeForeBatocera-Release/releases/tag/v156)** adds Free Play to Power Putt LIVE 2012 and 2013 and turns off supported shot timers during play. Run **Ports → GTeeForeBatocera** to update. Leave **Gameplay → Home Edition** on **Auto**.
+**[Build 157](https://github.com/GTeeClubhouse/GTeeForeBatocera-Release/releases/tag/v157)** shows Shot Shaper by default in supported golf games. Hold **Help** for one second to hide or show it. Run **Ports → GTeeForeBatocera** to update and restart EmulationStation to reload the menu.
 
 ## Game Files
 
@@ -102,6 +102,7 @@ Select **GTee Fore Batocera** and choose a game. Configure your controller in Ba
 | Start or confirm | Start | `1` |
 | Add a credit if prompted | View or RB | `3` or Space |
 | Swing, putt or throw | Analog stick | Trackball or mouse |
+| Toggle Shot Shaper | Hold X for one second | Hold Left Ctrl for one second |
 | Open the service menu | Player 1 LB | `[` |
 | Exit after saving | Hold View and tap Start, or use Hotkey + Start | Esc |
 
@@ -111,7 +112,9 @@ To swing in golf, pull back, pause and roll forward. For bowling, use a trackbal
 
 Open **Main Menu → Game Settings → Per System Advanced Configuration → GTee Fore Batocera**. Use this system menu even if the options also appear on a game’s page. Back out to save and launch the game again. Select **Auto** to restore one option’s default.
 
-Under **Gameplay**, the **Home Edition** setting controls both cabinet mode and Free Play. These are the settings for build 156.
+For GT LIVE 2007 and later and GT PGA TOUR, open **Shot Shaper → Visibility**. Your saved choice applies each time you launch. If you remapped Help, use the assigned button.
+
+Under **Gameplay**, the **Home Edition** setting controls both cabinet mode and Free Play. These are the settings for build 157.
 
 | Game | Auto or On | Off |
 |---|---|---|
@@ -127,7 +130,7 @@ Under **Gameplay**, the **Home Edition** setting controls both cabinet mode and 
 | Menu | What to adjust |
 |---|---|
 | Gameplay | Difficulty defaults to **3** (middle skill on GT LIVE 2006–07). Clothing and equipment unlocks default to **On** for GT golf. In Arcade Collection, Raw Talk defaults to **Off** and Poker to **On**. |
-| Shot Shaper | Cor094’s swing chart starts hidden. Select **On** to show it while aiming in supported golf games. Hold **Fly-by** for one second to toggle it for this session. |
+| Shot Shaper | Set **Visibility** to **Auto** or **On** to show Cor094’s swing chart while aiming. **Off** starts hidden. Hold **Help** for one second to toggle it until you exit the game. Fly-by only changes the view. |
 | Advanced Graphics | Adjust resolution, graphics quality, filtering and frame limits. GT PGA TOUR keeps its 1080p scene. |
 | Controls | Trackball sensitivity defaults to **100%** on each axis. Adjust direction and stick response here. |
 | Golden Tee Buttons | Assign Player 1 actions, including **Service Menu**. |

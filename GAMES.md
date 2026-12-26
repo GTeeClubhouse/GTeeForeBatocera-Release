@@ -8,13 +8,14 @@ Use only game backups you own and have the right to use. Copy each complete, ext
 
 All 40 editions have reached gameplay in testing across multiple builds. Coverage varies by game and PC. A folder match only means the installer recognizes that edition.
 
-| Tested PC | Batocera 44 image | Build 156 gameplay tests |
+| Tested PC | Batocera 44 image | Prior v156 gameplay tests |
 |---|---|---|
 | Intel Core i7-6700K with NVIDIA GeForce RTX 2070 SUPER | Standard x86-64 | All 40 games started. Both Power Putt editions scored without adding credit. |
 | AMD Ryzen 7 5800H with integrated Radeon graphics | 2013+ | All 40 games started. Both Power Putt editions accepted a shot after more than a minute of waiting. |
 
 These checks used the v156 game files before packaging, with simulated controls and temporary saves. We checked Auto, On and Off for all 40 games on both PCs. Full rounds, other CPU and GPU combinations and long-term score retention still need testing. Some PCs using the Batocera 2013+ image can show a black screen at launch. The standard PC image is another tested option. [Troubleshooting](README.md#troubleshooting)
 
+- **Shot Shaper in v157** — The chart starts visible on Auto in the 29 supported GT LIVE and PGA TOUR editions from 2007 onward. [Change visibility](README.md#system-settings) or hold Help for one second during play.
 - **GT golf** — Leave [Home Edition on Auto](README.md#system-settings) for Free Play in LIVE 2006–2012 and Home Edition in later LIVE and PGA TOUR games.
 - **Silver Strike Bowling 1.01.10** — Build 155 fixes a startup crash on the Radeon test PC. Bowling reached the lane and scored a roll on both PCs.
 - **GT LIVE 2018 and 2019** — The test PC with Radeon graphics showed a Cooling System icon before player selection. The cause is still under investigation. If you see it, include your PC model and Batocera image in your report.
