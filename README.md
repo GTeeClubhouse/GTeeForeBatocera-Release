@@ -8,7 +8,7 @@ Play GT LIVE, GT PGA TOUR, Arcade Collection, Power Putt, Silver Strike and Targ
 
 [Prepare your games](#game-files) · [Install online](#online-install-recommended) · [Install offline](#offline-install) · [Update or add games](#updates-and-new-games) · [Controls](#launch-and-controls) · [Settings](#system-settings) · [Get help](#troubleshooting)
 
-**[Build 157](https://github.com/GTeeClubhouse/GTeeForeBatocera-Release/releases/tag/v157)** shows Shot Shaper by default in supported golf games. Hold **Help** for one second to hide or show it. Run **Ports → GTeeForeBatocera** to update and restart EmulationStation to reload the menu.
+**[Build 158](https://github.com/GTeeClubhouse/GTeeForeBatocera-Release/releases/tag/v158)** adds Shot Shaper to all 40 games and shared player initials to 37. Hold **Help** for one second to hide or show it. Run **Ports → GTeeForeBatocera** to update and restart EmulationStation to reload the menu.
 
 ## Game Files
 
@@ -112,9 +112,11 @@ To swing in golf, pull back, pause and roll forward. For bowling, use a trackbal
 
 Open **Main Menu → Game Settings → Per System Advanced Configuration → GTee Fore Batocera**. Use this system menu even if the options also appear on a game’s page. Back out to save and launch the game again. Select **Auto** to restore one option’s default.
 
-For GT LIVE 2007 and later and GT PGA TOUR, open **Shot Shaper → Visibility**. Your saved choice applies each time you launch. If you remapped Help, use the assigned button.
+**Player Profile** · Leave **Use Initials** on **Auto** or **On** and choose all three letters under **Initial 1**, **Initial 2** and **Initial 3**. Back out to save. Supported games prefill player one’s name when it is empty or still has the game default. **Off** keeps your letters for later. Arcade Collection, original Silver Strike Bowling and Target Toss Pro Lawn Darts & Bags still use manual entry.
 
-Under **Gameplay**, the **Home Edition** setting controls both cabinet mode and Free Play. These are the settings for build 157.
+**Shot Shaper** · All 40 games use the chart for their sport. Set **Visibility** to **Auto** or **On** to show it while aiming. In Arcade Collection, hold **Help** for three seconds to select alternate arrows. Release and repeat to select bowling pins, then repeat again for automatic selection. A manual selection can stay visible in menus. Relaunch to reset.
+
+Under **Gameplay**, the **Home Edition** setting controls both cabinet mode and Free Play. These are the settings for build 158.
 
 | Game | Auto or On | Off |
 |---|---|---|
@@ -130,7 +132,7 @@ Under **Gameplay**, the **Home Edition** setting controls both cabinet mode and 
 | Menu | What to adjust |
 |---|---|
 | Gameplay | Difficulty defaults to **3** (middle skill on GT LIVE 2006–07). Clothing and equipment unlocks default to **On** for GT golf. In Arcade Collection, Raw Talk defaults to **Off** and Poker to **On**. |
-| Shot Shaper | Set **Visibility** to **Auto** or **On** to show Cor094’s swing chart while aiming. **Off** starts hidden. Hold **Help** for one second to toggle it until you exit the game. Fly-by only changes the view. |
+| Shot Shaper | Set **Visibility** to **Auto** or **On** to show Cor094’s chart while aiming. **Off** starts hidden. Hold **Help** for one second to toggle it until you exit the game. Fly-by only changes the view. |
 | Advanced Graphics | Adjust resolution, graphics quality, filtering and frame limits. GT PGA TOUR keeps its 1080p scene. |
 | Controls | Trackball sensitivity defaults to **100%** on each axis. Adjust direction and stick response here. |
 | Golden Tee Buttons | Assign Player 1 actions, including **Service Menu**. |
