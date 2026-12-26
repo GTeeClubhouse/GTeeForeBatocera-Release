@@ -8,7 +8,7 @@ Play GT LIVE, GT PGA TOUR, Arcade Collection, Power Putt, Silver Strike and Targ
 
 [Prepare your games](#game-files) · [Install online](#online-install-recommended) · [Install offline](#offline-install) · [Update or add games](#updates-and-new-games) · [Controls](#launch-and-controls) · [Settings](#system-settings) · [Get help](#troubleshooting)
 
-**[Build 155](https://github.com/GTeeClubhouse/GTeeForeBatocera-Release/releases/tag/v155)** fixes a Silver Strike Bowling startup crash on Radeon graphics. It also fixes Free Play in GT LIVE 2006 and adds it to all five Silver Strike editions and both Target Toss Pro games. Run **Ports → GTeeForeBatocera** to update. Leave **Gameplay → Home Edition** on **Auto**.
+**[Build 156](https://github.com/GTeeClubhouse/GTeeForeBatocera-Release/releases/tag/v156)** adds Free Play to Power Putt LIVE 2012 and 2013 and turns off supported shot timers during play. Run **Ports → GTeeForeBatocera** to update. Leave **Gameplay → Home Edition** on **Auto**.
 
 ## Game Files
 
@@ -111,16 +111,18 @@ To swing in golf, pull back, pause and roll forward. For bowling, use a trackbal
 
 Open **Main Menu → Game Settings → Per System Advanced Configuration → GTee Fore Batocera**. Use this system menu even if the options also appear on a game’s page. Back out to save and launch the game again. Select **Auto** to restore one option’s default.
 
-Under **Gameplay**, the **Home Edition** setting controls both cabinet mode and Free Play. These are the settings for build 155.
+Under **Gameplay**, the **Home Edition** setting controls both cabinet mode and Free Play. These are the settings for build 156.
 
 | Game | Auto or On | Off |
 |---|---|---|
 | GT LIVE 2013 and later, GT PGA TOUR | Home Edition | Arcade |
 | GT LIVE 2006–2012, Arcade Collection | Free Play | Money Play |
 | Silver Strike and Target Toss Pro | Free Play | Money Play |
-| Standalone Power Putt | Game setting | Game setting |
+| Power Putt LIVE 2012 and 2013 | Free Play | Money Play |
 
-In Power Putt, if the game asks for credit, press **View** or **RB** on your controller, or **3** or **Space** on the keyboard. Then press **Start**. [Game list and known issues](GAMES.md#hardware-and-known-issues)
+**Shot Timeout and Delay of Game** stay off during play, even with Home Edition set to Off. The launcher restores the original timer settings before saving. Other game clocks still apply.
+
+[Game list and known issues](GAMES.md#hardware-and-known-issues)
 
 | Menu | What to adjust |
 |---|---|
