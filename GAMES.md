@@ -8,14 +8,17 @@ Use only game backups you own and have the right to use. Copy each complete, ext
 
 All 40 editions have reached gameplay in testing across multiple builds. Coverage varies by game and PC. A folder match only means the installer recognizes that edition.
 
-| Tested PC | Batocera 44 image | Prior v156 gameplay tests |
+| Tested PC | Batocera 44 image | Gameplay tests |
 |---|---|---|
+| Intel Core i7-6700K with Intel HD Graphics 530 | Standard x86-64 | All 40 editions started using the v160 launcher. All 24 LIVE editions, including Titan, and both Power Putt games averaged about 30 FPS in short gameplay tests. |
 | Intel Core i7-6700K with NVIDIA GeForce RTX 2070 SUPER | Standard x86-64 | All 40 games started. Both Power Putt editions scored without adding credit. |
 | AMD Ryzen 7 5800H with integrated Radeon graphics | 2013+ | All 40 games started. Both Power Putt editions accepted a shot after more than a minute of waiting. |
 
-These checks used the v156 game files before packaging, with simulated controls and temporary saves. We checked Auto, On and Off for all 40 games on both PCs. Full rounds, other CPU and GPU combinations and long-term score retention still need testing. Some PCs using the Batocera 2013+ image can show a black screen at launch. The standard PC image is another tested option. [Troubleshooting](README.md#troubleshooting)
+**Intel HD Graphics 530** ran PGA TOUR at roughly 12–27 FPS depending on the edition. The v160 launcher corrected the missing golfer clothing in the PGA TOUR 2027 test and the train rendering in Power Putt LIVE 2013. We tested short gameplay sequences at 1080p with simulated controls. Other Intel GPUs may behave differently.
 
-- **GTeeNET in v159** — [Online setup](README.md#gteenet) supports LIVE 2021 Titan, LIVE 2026 and PGA TOUR 2021 and 2026. Original folders stay in place.
+The NVIDIA and Radeon checks used the v156 game files before packaging, with simulated controls and temporary saves. We checked Auto, On and Off for all 40 games on both PCs. Full rounds, other CPU and GPU combinations and long-term score retention still need testing. Some PCs using the Batocera 2013+ image can show a black screen at launch. The standard PC image is another tested option. [Troubleshooting](README.md#troubleshooting)
+
+- **GTeeNET since v159** — [Online setup](README.md#gteenet) supports LIVE 2021 Titan, LIVE 2026 and PGA TOUR 2021 and 2026. Original folders stay in place.
 - **Shot Shaper in v158** — All 40 games have charts. Hold Help for one second to toggle visibility. [System settings](README.md#system-settings) also explain Arcade Collection’s chart selector and shared initials for 37 games.
 - **GT golf** — Leave [Home Edition on Auto](README.md#system-settings) for Free Play in LIVE 2006–2012 and Home Edition in later LIVE and PGA TOUR games.
 - **Silver Strike Bowling 1.01.10** — Build 155 fixes a startup crash on the Radeon test PC. Bowling reached the lane and scored a roll on both PCs.

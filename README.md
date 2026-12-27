@@ -8,7 +8,9 @@ Play GT LIVE, GT PGA TOUR, Arcade Collection, Power Putt, Silver Strike and Targ
 
 [Prepare your games](#game-files) · [Install online](#online-install-recommended) · [Install offline](#offline-install) · [Update or add games](#updates-and-new-games) · [Controls](#launch-and-controls) · [Settings](#system-settings) · [Get help](#troubleshooting)
 
-**[Build 159](https://github.com/GTeeClubhouse/GTeeForeBatocera-Release/releases/tag/v159)** adds Control Center, optional [GTeeNET online play](#gteenet) for four games and faster library startup. All 40 editions still support offline play.
+**[Build 160](https://github.com/GTeeClubhouse/GTeeForeBatocera-Release/releases/tag/v160)** adds Intel integrated graphics support and a live FPS counter. All 40 editions reached gameplay on Intel HD Graphics 530. PGA TOUR runs slowly on this GPU. See [Intel test results](GAMES.md#hardware-and-known-issues).
+
+To see your frame rate, open **Control Center → Show FPS**, switch it on and launch a game. The counter is off by default and works offline.
 
 **v159 is the minimum supported version.** If you already have Control Center, choose **Install / Update** for routine online updates. For an offline update, replace all three files together using the [offline instructions](#offline-install).
 
@@ -136,7 +138,7 @@ Open **Main Menu → Game Settings → Per System Advanced Configuration → GTe
 
 **Shot Shaper** · All 40 games use the chart for their sport. Set **Visibility** to **Auto** or **On** to show it while aiming. In Arcade Collection, hold **Help** for three seconds to select alternate arrows. Release and repeat to select bowling pins, then repeat again for automatic selection. A manual selection can stay visible in menus. Relaunch to reset.
 
-Under **Gameplay**, the **Home Edition** setting controls both cabinet mode and Free Play. These are the settings for build 158.
+Under **Gameplay**, the **Home Edition** setting controls both cabinet mode and Free Play. The table below shows how each mode works.
 
 | Game | Auto or On | Off |
 |---|---|---|
