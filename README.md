@@ -10,7 +10,9 @@ Play GT LIVE, GT PGA TOUR, Arcade Collection, Power Putt, Silver Strike and Targ
 
 **[Build 159](https://github.com/GTeeClubhouse/GTeeForeBatocera-Release/releases/tag/v159)** adds Control Center, optional [GTeeNET online play](#gteenet) for four games and faster library startup. All 40 editions still support offline play.
 
-**Upgrading from v158 or earlier?** Replace the old [GTeeForeBatocera.sh](https://github.com/GTeeClubhouse/GTeeForeBatocera-Release/releases/latest/download/GTeeForeBatocera.sh) in `roms/ports/` to get the new menu. Keep your game folders and saves in place.
+**v159 is the minimum supported version.** If you already have Control Center, choose **Install / Update** for routine online updates. For an offline update, replace all three files together using the [offline instructions](#offline-install).
+
+**Coming from v158 or earlier?** Replace [GTeeForeBatocera.sh](https://github.com/GTeeClubhouse/GTeeForeBatocera-Release/releases/latest/download/GTeeForeBatocera.sh) in `roms/ports/`, refresh game lists and open **Ports → GTeeForeBatocera → Install / Update**. Restart Batocera once. The old script may download a newer runtime but cannot add Control Center to itself. Leave games and saves in place. You do not need to uninstall.
 
 ## Game Files
 
