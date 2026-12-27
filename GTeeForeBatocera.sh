@@ -516,7 +516,25 @@ def menu_entries():
     return {p.name for p in games.glob('*.gtee') if p.is_file() and not p.is_symlink()}
 
 
-def update(scratch, scan_only=False):
+def run_center(folder):
+    # Only called after verification and after the progress window has closed.
+    env = {'PATH':'/usr/bin:/bin', 'HOME':'/userdata/system', 'GTEE_PORTS_UI':'1'}
+    for key in ('DISPLAY','XAUTHORITY','XDG_RUNTIME_DIR','WAYLAND_DISPLAY','SDL_GAMECONTROLLERCONFIG','LANG'):
+        if key in os.environ:
+            env[key] = os.environ[key]
+    result = subprocess.run(['/bin/sh', str(folder/'Install GTee.sh')], cwd=folder,
+                            stdin=subprocess.DEVNULL, env=env)
+    require(result.returncode in (0,20), 'Control Center stopped. Check system/logs/gtee/INSTALL.txt.')
+    if result.returncode == 20:
+        for name in (ZIP, MANIFEST, 'scanner.json', 'UPDATE.txt'):
+            path = CACHE/name
+            if ordinary(path):
+                path.unlink()
+        notify('/reloadgames')
+    return 0
+
+
+def update(scratch, scan_only=False, graphical=False):
     before = menu_entries()
     progress('Reading installed version', games=sorted(before)[:40])
     saved, record = CACHE / MANIFEST, CACHE / 'scanner.json'
@@ -560,6 +578,18 @@ def update(scratch, scan_only=False):
     progress('Checking game folders', latest=build, current=same_build and not offline and not scan_only,
              source='SCAN BUILD' if scan_only else ('OFFLINE BUILD' if offline else 'LATEST BUILD'))
     status(f'Checking game folders for GTee Fore Batocera build {build}...')
+    if graphical and build >= 159 and not scan_only:
+        source = package(scratch, meta, offline, same_build)
+        unpack(source, meta, scratch, 'Opening GTee Control Center')
+        scanner = scanner_record(scratch, meta)
+        if source != CACHE / ZIP:
+            ordinary(CACHE / ZIP)
+            os.replace(source, CACHE / ZIP)
+        if not same_build:
+            write_atomic(saved, envelope)
+        if not ordinary(record) or record.stat().st_size != len(scanner) or record.read_bytes() != scanner:
+            write_atomic(record, scanner)
+        return None
     report = rescan(record, scratch, meta) if same_build else False
     if report is False:
         source = package(scratch, meta, offline, same_build)
@@ -650,9 +680,12 @@ def main():
                 games.mkdir()
                 games.chmod(0o755)
             # Share the launcher's lock so SSH cannot replace a running game's files.
-            with locked(games, 'Close the running GTee game and try again.'), progress_screen(), \
-                    tempfile.TemporaryDirectory(dir=CACHE, prefix='stage-') as folder:
-                message = update(Path(folder), scan_only=bool(sys.argv[1:]))
+            with locked(games, 'Close the running GTee game and try again.'), tempfile.TemporaryDirectory(dir=CACHE, prefix='stage-') as folder:
+                with progress_screen():
+                    graphical = from_ports() or (bool(os.environ.get('DISPLAY')) and not os.environ.get('SSH_CONNECTION'))
+                    message = update(Path(folder), scan_only=bool(sys.argv[1:]), graphical=graphical)
+                if message is None:
+                    return run_center(Path(folder))
         except Exception as exc:
             message = str(exc) if isinstance(exc, Stop) else 'Update stopped. ' + type(exc).__name__ + '. Please retry.'
             status(message)

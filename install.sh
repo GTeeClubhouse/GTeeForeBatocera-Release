@@ -6,7 +6,7 @@ set -eu
 export PATH=/usr/bin:/bin
 umask 022
 
-PORT_SHA256=f47e501e337342a514361a28dd9223da54a6650ad0dfbee5dd7e2c15ca4ec2c1
+PORT_SHA256=280f058e6205e9cc0762da1d2afecde35780c8f5ecb48050a01502d8f9201baa
 port=GTeeForeBatocera.sh
 legacy=GTee-Fore-Batocera.sh
 source_url=https://raw.githubusercontent.com/GTeeClubhouse/GTeeForeBatocera-Release/main
@@ -28,6 +28,7 @@ known_port() {
     digest=$(checksum "$1") || return 1
     case "$digest" in
         "$PORT_SHA256"|\
+        f47e501e337342a514361a28dd9223da54a6650ad0dfbee5dd7e2c15ca4ec2c1|\
         30aef9a79f9d8730c0c0d7e2d91f2f1e8958b61ebb7ef535d3da87ec6a66fb1a|\
         aa5aadab47af4df15ad96542ad9d9bd0535988dd37cc5f932fcea2ba058196b2|\
         8c9ea341f52b31b0731b05f2418d1b14ba86018cb84523fffe4fec62b9893e15|\

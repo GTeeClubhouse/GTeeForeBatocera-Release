@@ -8,7 +8,9 @@ Play GT LIVE, GT PGA TOUR, Arcade Collection, Power Putt, Silver Strike and Targ
 
 [Prepare your games](#game-files) · [Install online](#online-install-recommended) · [Install offline](#offline-install) · [Update or add games](#updates-and-new-games) · [Controls](#launch-and-controls) · [Settings](#system-settings) · [Get help](#troubleshooting)
 
-**[Build 158](https://github.com/GTeeClubhouse/GTeeForeBatocera-Release/releases/tag/v158)** adds Shot Shaper to all 40 games and shared player initials to 37. Hold **Help** for one second to hide or show it. Run **Ports → GTeeForeBatocera** to update and restart EmulationStation to reload the menu.
+**[Build 159](https://github.com/GTeeClubhouse/GTeeForeBatocera-Release/releases/tag/v159)** adds Control Center, optional [GTeeNET online play](#gteenet) for four games and faster library startup. All 40 editions still support offline play.
+
+**Upgrading from v158 or earlier?** Replace the old [GTeeForeBatocera.sh](https://github.com/GTeeClubhouse/GTeeForeBatocera-Release/releases/latest/download/GTeeForeBatocera.sh) in `roms/ports/` to get the new menu. Keep your game folders and saves in place.
 
 ## Game Files
 
@@ -37,7 +39,7 @@ The Batocera PC needs internet access. For a controller-only install, use Ports.
 
 1. Save [GTeeForeBatocera.sh](https://github.com/GTeeClubhouse/GTeeForeBatocera-Release/releases/latest/download/GTeeForeBatocera.sh) in `roms/ports/`. Check that the filename ends in `.sh`.
 2. Select **Game Settings → Update Games Lists**.
-3. Run **Ports → GTeeForeBatocera**. Wait for the installer to finish downloading and installing the [latest signed release](https://github.com/GTeeClubhouse/GTeeForeBatocera-Release/releases/latest).
+3. Run **Ports → GTeeForeBatocera**. Wait for the signed download to finish, then choose **Install / Update** and confirm.
 4. Select **Game Settings → Update Games Lists** again. Open **GTee Fore Batocera** to see your matched games.
 
 <a id="install-through-ssh-or-the-batocera-terminal"></a>
@@ -64,9 +66,25 @@ Download all three files from the [same release](https://github.com/GTeeClubhous
 
 1. Copy all three files into `roms/ports/`. Keep the filenames and **leave the ZIP compressed**.
 2. Select **Game Settings → Update Games Lists**, then **Ports → GTeeForeBatocera**.
-3. Wait for completion. Select **Game Settings → Update Games Lists** again and open **GTee Fore Batocera**.
+3. Choose **Install / Update** and confirm. Wait for completion. Select **Game Settings → Update Games Lists** again and open **GTee Fore Batocera**.
 
 Leave `GTeeForeBatocera.sh` in Ports. Keep the matching ZIP and JSON together for offline recovery.
+
+## GTeeNET
+
+GTeeNET is powered by [Temporal TeeOff](https://temporalteeoff.com/). You can skip setup and play offline. Online play supports **GT LIVE 2021 Titan**, **GT LIVE 2026**, **GT PGA TOUR 2021** and **GT PGA TOUR 2026**.
+
+1. Open **Ports → GTeeForeBatocera → GTeeNET → Account Settings** after installation.
+2. **New player** — Choose **Create Account & Register New Cabinet**. Scan the registration QR code and complete registration on your phone. Save your cardless ID, PIN and cabinet file. **Existing player** — Use your current account and download your existing CID from the site. You can reuse it on another PC.
+3. Choose **Import Cabinet CID**. Scan the temporary upload QR code on the same trusted network, or copy your `.cid` into `roms/goldentee/cabinetID/` and import it. The phone transfer uses local HTTP. Use a private network.
+4. Choose **Sign In - Existing User** and enter your cardless ID and PIN. Enable **Online Play** in GTeeNET. Check that sign-in, CID and online play all show green.
+5. Open **Available Games** to check installation. Launch from the normal GTee game list. The cabinet remembers one player and handles automatic login. Anyone using it can play as that player. Sign out before sharing the cabinet.
+
+**Online enabled** in supported themes indicates cabinet settings. Service availability is checked at launch. Disable online play in GTeeNET to play offline. **Refresh Account** reloads profile changes. Use the stats, rounds, leaderboard, records and contest pages or scan the website QR code for more details.
+
+## Removing GTee Clubhouse
+
+Choose **Uninstall GTee Clubhouse**. **Uninstall Except Databases** keeps game progress. **Uninstall All** also deletes managed local game databases and their progress. **Cancel** leaves everything in place. Both uninstall choices preserve original game folders and the Ports script. Refresh game lists and restart EmulationStation if the system is still visible.
 
 ## Updates and New Games
 
@@ -74,14 +92,14 @@ Keep your games and saves in place. Close the current game before running the in
 
 | To do this | Follow these steps |
 |---|---|
-| Add games | Copy the [matching folders](GAMES.md), wait for the transfer to finish, then run **Ports → GTeeForeBatocera**. |
-| Update online | Run **Ports → GTeeForeBatocera**. It checks the signed release and scans your folders. |
+| Add games | Copy the [matching folders](GAMES.md), wait for the transfer to finish, then choose **Ports → GTeeForeBatocera → Scan for Games**. |
+| Update online | Run **Ports → GTeeForeBatocera**. Choose **Install / Update** to apply the downloaded release. |
 | Update offline | Repeat the [offline installation](#offline-install) with all three files from the new release. |
 | Refresh an older Ports script | Replace [GTeeForeBatocera.sh](https://raw.githubusercontent.com/GTeeClubhouse/GTeeForeBatocera-Release/main/GTeeForeBatocera.sh) in `roms/ports/` or repeat the [terminal installation](#ssh-or-local-terminal). |
 
 ### Installation Progress
 
-**Installed Build** and **Latest Build** refer to GTee. **Up to date** means the versions match. Let the scan finish so new games receive launcher files and artwork. The completion screen reports additions and skipped folders.
+The download screen compares the saved package with the latest signed release. Choose **Install / Update** in Control Center to finish applying it. Let the scan finish so new games receive launcher files and artwork. The completion screen reports additions and skipped folders.
 
 GTee keeps one verified ZIP in `system/gtee-updates/`. When new games need files, the installer tries that copy first, then a matching ZIP in Ports. If necessary, it downloads a replacement when online.
 
@@ -141,6 +159,7 @@ Under **Gameplay**, the **Home Edition** setting controls both cabinet mode and 
 
 | Symptom | What to check |
 |---|---|
+| Startup pauses at ZX Spectrum | Run **Install / Update** and restart Batocera. GTee limits indexing to one level unless you already set a custom depth. |
 | No progress screen | Batocera may show its logo at first. If it returns to the menu, check the time and status in `system/gtee-updates/UPDATE.txt`. |
 | A game was skipped | Check `system/logs/gtee/INSTALL.txt`, the [name and version](GAMES.md) and the folder contents. Finish copying and run Ports again. |
 | Missing system or game | Confirm at least one game matched. Select **Game Settings → Update Games Lists**, then restart EmulationStation if needed. |
