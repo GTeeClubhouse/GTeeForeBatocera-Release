@@ -255,6 +255,8 @@ Open **GTee Clubhouse - System Settings**. Expand a row below for choices and de
 <details>
 <summary><strong>Player Profile · 4 settings</strong></summary>
 
+<img src="images/player-profile.jpg" width="800" alt="Player Profile settings in GTee Fore Batocera">
+
 | Setting | Choices | Auto | What it does |
 | --- | --- | --- | --- |
 | Use Initials | Off, On | On | Fill empty or default Player 1 names. Off keeps your letters. |
@@ -267,6 +269,8 @@ Choose all three letters. 37 editions support initials. Enter them manually in A
 </details>
 <details>
 <summary><strong>Gameplay · 6 settings</strong></summary>
+
+<img src="images/gameplay.jpg" width="800" alt="Gameplay settings in GTee Fore Batocera">
 
 | Setting | Choices | Auto | What it does |
 | --- | --- | --- | --- |
@@ -290,6 +294,8 @@ Choose all three letters. 37 editions support initials. Enter them manually in A
 <details>
 <summary><strong>Shot Shaper · 3 settings</strong></summary>
 
+<img src="images/shot-shaper.jpg" width="800" alt="Shot Shaper settings in GTee Fore Batocera">
+
 | Setting | Choices | Auto | What it does |
 | --- | --- | --- | --- |
 | Visibility | Off, On | On | Show Cor094’s chart while aiming. Hold Help for one second to toggle until exit. |
@@ -301,6 +307,8 @@ All 40 editions have a chart. In Arcade Collection, hold Help for three seconds,
 </details>
 <details>
 <summary><strong>Advanced Graphics · 10 settings</strong></summary>
+
+<img src="images/advanced-graphics.jpg" width="800" alt="Advanced Graphics settings in GTee Fore Batocera">
 
 | Setting | Choices | Auto | What it does |
 | --- | --- | --- | --- |
@@ -327,6 +335,8 @@ Individual choices override the preset. On supported HD profiles, Auto uses a 10
 <details>
 <summary><strong>Controls · 10 settings</strong></summary>
 
+<img src="images/controls.jpg" width="800" alt="Controls settings in GTee Fore Batocera">
+
 | Setting | Choices | Auto | What it does |
 | --- | --- | --- | --- |
 | Trackball Sensitivity X | 0–200% in 5% steps | 100% | Horizontal speed. Zero disables this axis. |
@@ -343,6 +353,8 @@ Individual choices override the preset. On supported HD profiles, Auto uses a 10
 </details>
 <details>
 <summary><strong>Golden Tee Buttons · 12 assignments</strong></summary>
+
+<img src="images/golden-tee-buttons.jpg" width="800" alt="Golden Tee Buttons settings in GTee Fore Batocera">
 
 Assign each Player 1 action to a distinct face button (A, B, X, Y), shoulder (LB, RB), stick click (L3, R3) or D-pad direction. Unavailable inputs fall back to defaults. Physical Start, View, exit and P2 shortcuts remain available.
 
