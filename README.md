@@ -1,19 +1,14 @@
+<p align="center">
+  <img src="images/gtee-clubhouse-logo.png" alt="GTee Clubhouse" width="600">
+</p>
+
 # GTee Fore Batocera
+
+GTee Fore Batocera finds your games, adds artwork and puts 40 supported editions in one Batocera menu. Play offline with a trackball, mouse, controller or keyboard, or use GTeeNET for online play in four titles.
 
 **Latest Update:** [Added support for Intel iGPUs.](https://github.com/GTeeClubhouse/GTeeForeBatocera-Release/releases/latest)
 
-[Install](#online-install) · [GTeeNET](#gteenet) · [Control Center](#updates-and-new-games) · [Buttons](#launch-and-controls) · [All 45 settings](#system-settings) · [Support](#support)
-
-## What It Is & Main Features
-
-GTee adds one Batocera menu for 40 editions of GT LIVE, GT PGA TOUR, Arcade Collection, Power Putt, Silver Strike and Target Toss Pro.
-
-| Feature | What you get |
-|---|---|
-| Game library | Automatic detection, artwork and local saves |
-| Play | All 40 games offline, four with optional GTeeNET |
-| Controls | Trackball, mouse, keyboard, gamepad and USB arcade controls |
-| Customization | Player initials, Shot Shaper, graphics, button mapping and live FPS |
+[Install](#online-install-recommended) · [GTeeNET](#gteenet) · [Control Center](#updates-and-new-games) · [Buttons](#launch-and-controls) · [All 45 settings](#system-settings) · [Support](#support)
 
 ## Support Development
 
@@ -111,24 +106,21 @@ The NVIDIA and Radeon checks used the v156 game files before packaging, with sim
 
 </details>
 
-<a id="online-install-recommended"></a>
+<a id="online-install"></a>
 <a id="install-manually"></a>
 <a id="install-through-ports"></a>
 
-## Online Install
+## Online Install (Recommended)
 
 1. Save [GTeeForeBatocera.sh](https://raw.githubusercontent.com/GTeeClubhouse/GTeeForeBatocera-Release/main/GTeeForeBatocera.sh) in `roms/ports/`.
 2. Select **Game Settings → Update Games Lists**.
 3. Open **Ports → GTeeForeBatocera → Install / Update** and confirm.
 4. Update game lists again. Launch a game from **GTee Fore Batocera**.
 
-**v158 or earlier?** Replace the old script, follow steps 2–4 and restart once. Keep your games and saves.
-
 <a id="ssh-or-local-terminal"></a>
 <a id="install-through-ssh-or-the-batocera-terminal"></a>
 
-<details>
-<summary><strong>Optional SSH or local terminal installation</strong></summary>
+### Optional SSH or Local Terminal
 
 On Batocera, press **F1** and open **Applications → xterm**. From another computer, connect with [SSH](https://wiki.batocera.org/access_the_batocera_via_ssh) using `ssh root@batocera`. Substitute the correct hostname or IP address if needed.
 
@@ -149,8 +141,6 @@ After the first signed installation, this terminal command scans with your insta
 ```sh
 /bin/sh /userdata/roms/ports/GTeeForeBatocera.sh --scan
 ```
-
-</details>
 
 <a id="offline-install"></a>
 
@@ -260,8 +250,6 @@ Configure your controller in Batocera. Open **GTee Fore Batocera** and choose a 
 - **Digital controls** can use Fine Control + left or right to turn when no turn button is assigned and the stick controls movement.
 - **Two-button arcade sticks** use the south and east buttons to turn left and right and the stick to swing. For bowling, use analog motion or a trackball. A digital throw can exclude a score from stats and leaderboards.
 
-### Controls by game
-
 | Game | D-pad left / right | Up | Down | Start / A | X / Y |
 |---|---|---|---|---|---|
 | GT LIVE & PGA TOUR | Turn | Fly-by | Spin | Start | Help / Options |
@@ -281,7 +269,7 @@ The original Silver Strike Bowling labels for buttons 2 and 4 remain unconfirmed
 
 Open **GTee Clubhouse - System Settings**. Expand a row below for choices and defaults. Back out to save and relaunch. Choose **Auto** to restore a setting’s default.
 
-<img src="images/advanced-graphics.jpg" width="640" alt="Advanced Graphics submenu with Frame Limit set to Auto">
+<img src="images/advanced-system-menu.png" width="640" alt="Batocera Per System Advanced Configuration with GTee Fore Batocera selected">
 
 <details>
 <summary><strong>Player Profile · 4 settings</strong></summary>
@@ -398,15 +386,15 @@ Assign each Player 1 action to a distinct face button (A, B, X, Y), shoulder (LB
 
 ## Support
 
-[Open a GitHub issue](https://github.com/GTeeClubhouse/GTeeForeBatocera-Release/issues/new). Include the game version, Batocera image, CPU, GPU and what happened.
+[Open a GitHub issue](https://github.com/GTeeClubhouse/GTeeForeBatocera-Release/issues/new) and describe what happened. Include the game version, Batocera image, CPU and GPU.
 
-| Problem | Log under `/userdata/` or `\\BATOCERA\share\` |
-|---|---|
-| Download or update | `system/gtee-updates/UPDATE.txt` |
-| Install or missing game | `system/logs/gtee/INSTALL.txt` |
-| Game won’t launch | `system/logs/gtee/LATEST.log` |
+**Attach all three files** from `/userdata/` on Batocera or `\\BATOCERA\share\` on Windows.
 
-Remove personal details, then drag the log into the issue. Rename a copy to `.txt` if needed. Never post your CID, cardless ID or PIN.
+- `system/gtee-updates/UPDATE.txt`
+- `system/logs/gtee/INSTALL.txt`
+- `system/logs/gtee/LATEST.log`
+
+Remove personal details before uploading. Never post your CID, cardless ID or PIN.
 
 <details>
 <summary><strong>Common problems and fixes</strong></summary>
