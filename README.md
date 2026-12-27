@@ -158,13 +158,13 @@ Copy all three files from the [same release](https://github.com/GTeeClubhouse/GT
 
 **GT LIVE 2021 Titan · GT LIVE 2026 · GT PGA TOUR 2021 · GT PGA TOUR 2026**
 
-Open **Ports → GTeeForeBatocera → GTeeNET → Account Settings**. When signed out, only **Account Settings** and **Exit** appear.
+Open **Ports → GTeeForeBatocera → GTeeNET → Account Settings**.
 
 | Step | What to do |
 |---|---|
-| 1. Get your CID | **Create Account & Register New Cabinet** shows a QR code for your GTeeID. Register on your phone. Already registered? Download your CID from [Temporal TeeOff](https://temporalteeoff.com/). You can reuse it on another PC. |
+| 1. Get your CID | **Create Account & Register New Cabinet** shows a QR code for your GTeeID. Register on your phone. |
 | 2. Import Cabinet CID | Scan the upload QR on a trusted local network, place one `.cid` in `roms/goldentee/cabinetID/`, or choose the USB path. The phone transfer uses local HTTP. |
-| 3. Sign In - Existing User | Enter your 10-digit cardless ID and 4-digit PIN. The cabinet remembers one player. |
+| 3. Sign In - Existing User | Enter your 10-digit cardless ID and 4-digit PIN. |
 | 4. Enable Online Play | Return to GTeeNET. Check for three green lights beside sign-in, CID and online play. Launch from the normal game list. |
 
 Scan the website QR to open Temporal TeeOff on your phone. **Activated** means setup is complete. The game checks the service at launch. Anyone using the cabinet can play as the saved player.
@@ -194,10 +194,10 @@ Open **Ports → GTeeForeBatocera**. Before installation, only **Install / Updat
 | Menu item | What it does |
 |---|---|
 | GTeeNET | Manage online play, accounts and results. |
-| Install / Update | Install GTee or update from v159 onward. For offline updates, replace all three files together. |
+| Install / Update | Install GTee or update. For offline updates, replace all three files together. |
 | Scan for Games | Detect new folders and add artwork. Refresh game lists afterward. |
-| Game Library | Browse detected games. Launch them from Batocera. |
-| Show FPS | Toggle the frame counter for the next launch. Off by default. Works offline. |
+| Game Library | Browse detected games. |
+| Show FPS | Toggle the frame counter for the next launch. |
 | Uninstall GTee Clubhouse | Review removal, then choose an option below. |
 | Exit | Return to Ports. |
 
@@ -222,7 +222,7 @@ After removal, refresh game lists. Restart EmulationStation if GTee still appear
 
 ## Launch and Controls
 
-Configure your controller in Batocera. Open **GTee Fore Batocera** and choose a game. **P2** means a second controller assigned to Player 2. USB numbers start at 1 and apply to numbered encoders with an incomplete Batocera mapping. A dash means no dedicated default.
+Configure your controller in Batocera. Open **GTee Fore Batocera** and choose a game.
 
 | Action | Xbox / XInput | Keyboard or mouse | Numbered USB |
 | --- | --- | --- | --- |
@@ -244,23 +244,6 @@ Configure your controller in Batocera. Open **GTee Fore Batocera** and choose a 
 | Fine control | Hold LT | — | Mapped left trigger |
 | Exit | Hold View or Hotkey, tap Start | Esc | Hold 7, tap 8 |
 
-- **Swing** by pulling back, pausing and rolling forward. Use a shorter backswing for a softer shot. Hold Fine Control for 20% stick speed.
-- **Change clubs** with individual taps. Each tap sends one horizontal trackball movement.
-- **Exit** with physical Start. A confirms without exiting. Releasing View alone adds a coin. Free Play may ignore credits.
-- **Digital controls** can use Fine Control + left or right to turn when no turn button is assigned and the stick controls movement.
-- **Two-button arcade sticks** use the south and east buttons to turn left and right and the stick to swing. For bowling, use analog motion or a trackball. A digital throw can exclude a score from stats and leaderboards.
-
-| Game | D-pad left / right | Up | Down | Start / A | X / Y |
-|---|---|---|---|---|---|
-| GT LIVE & PGA TOUR | Turn | Fly-by | Spin | Start | Help / Options |
-| Arcade Collection | Move | Overhead | Change Ball | Start | Help / Options |
-| Power Putt LIVE | Move | Overview | Spin | Start / Options | Help / — |
-| Silver Strike 2007, 2009, LIVE & X | Move | Overhead | Change Ball | Start | — / — |
-| Silver Strike Bowling 1.01.10 | Move | Button 4 | Button 2 | Start | — / — |
-| Target Toss Pro | Lower / raise angle | Overhead | Shot Type | Start | — / — |
-
-The original Silver Strike Bowling labels for buttons 2 and 4 remain unconfirmed. Arcade Collection controls vary across Classic Bowling, Spare Challenge, Flash Bowling, Power Putt, Lawn Darts and Bags. MAME games use their own mappings.
-
 <a id="system-settings"></a>
 
 ## Advanced System Menu
@@ -268,8 +251,6 @@ The original Silver Strike Bowling labels for buttons 2 and 4 remain unconfirmed
 **Main Menu → Game Settings → Per System Advanced Configuration → GTee Fore Batocera**
 
 Open **GTee Clubhouse - System Settings**. Expand a row below for choices and defaults. Back out to save and relaunch. Choose **Auto** to restore a setting’s default.
-
-<img src="images/advanced-system-menu.png" width="640" alt="Batocera Per System Advanced Configuration with GTee Fore Batocera selected">
 
 <details>
 <summary><strong>Player Profile · 4 settings</strong></summary>
