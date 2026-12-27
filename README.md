@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="images/gtee-clubhouse-logo.png" alt="GTee Clubhouse" width="600">
+  <img src="images/gtee-fore-batocera.jpg" alt="GTee Fore Batocera Control Center with GTeeNET activated and supported features" width="100%">
 </p>
 
 # GTee Fore Batocera
