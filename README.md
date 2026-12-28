@@ -18,7 +18,6 @@ GTee Fore Batocera finds your games, adds artwork and puts 40 supported editions
 
 > **You must supply your own games.** Use only backups you legally own and have the right to use. No games, game data or original databases are included. GTee is independent of Incredible Technologies and the Batocera project.
 
-<a id="game-files"></a>
 <a id="requirements--folder-structure"></a>
 
 ## Before you Begin
@@ -26,7 +25,25 @@ GTee Fore Batocera finds your games, adds artwork and puts 40 supported editions
 - **Batocera 44 or newer** on a 64-bit x86 PC
 - **4 GiB of free space** in addition to your games
 
-Open `/userdata/` on Batocera or `\\BATOCERA\share\` from Windows. The installer creates `roms/goldentee/` and `cabinetID/` automatically. Here's how the folders should look after you add a game.
+<a id="online-install"></a>
+<a id="install-manually"></a>
+<a id="install-through-ports"></a>
+
+## Online Install (Recommended)
+
+Open `/userdata/` on Batocera or `\\BATOCERA\share\` from Windows.
+
+1. Save [GTeeForeBatocera.sh](https://raw.githubusercontent.com/GTeeClubhouse/GTeeForeBatocera-Release/main/GTeeForeBatocera.sh) in `roms/ports/`.
+2. Select **Game Settings → Update Games Lists** to make the installer appear in Ports.
+3. Open **Ports → GTeeForeBatocera → Install / Update** and confirm. The installer creates `roms/goldentee/` and `roms/goldentee/cabinetID/`.
+4. Once installation finishes, copy each **complete, extracted game folder** into `roms/goldentee/`. Keep `game.bin` and `pg_backup/` directly inside each [named game folder](#game-files).
+5. Wait for copying to finish, then open **Ports → GTeeForeBatocera → Scan for Games**.
+6. When the scan finishes, select **Game Settings → Update Games Lists** again. Launch your games from **GTee Fore Batocera**.
+
+<a id="game-files"></a>
+
+<details>
+<summary><strong>Example folder structure after installation</strong></summary>
 
 ```text
 roms/
@@ -38,6 +55,8 @@ roms/
         ├── game.bin
         └── pg_backup/
 ```
+
+</details>
 
 <details>
 <summary><strong>All 40 exact folder names and online availability</strong></summary>
@@ -88,36 +107,6 @@ Keep punctuation, spelling and repack suffixes exactly as shown. For years with 
 | Target Toss Pro | `Target Toss Pro Lawn Darts & Bags v2.00.05` | — |
 
 </details>
-
-<details>
-<summary><strong>Hardware tests and known issues</strong></summary>
-
-| Tested PC | Batocera 44 image | Gameplay tests |
-|---|---|---|
-| Intel Core i7-6700K with Intel HD Graphics 530 | Standard x86-64 | All 40 editions started using the v160 launcher. All 24 LIVE editions, including Titan, and both Power Putt games averaged about 30 FPS in short gameplay tests. |
-| Intel Core i7-6700K with NVIDIA GeForce RTX 2070 SUPER | Standard x86-64 | All 40 games started. Both Power Putt editions scored without adding credit. |
-| AMD Ryzen 7 5800H with integrated Radeon graphics | 2013+ | All 40 games started. Both Power Putt editions accepted a shot after more than a minute of waiting. |
-
-**Intel HD Graphics 530** ran PGA TOUR at roughly 12–27 FPS depending on the edition. The v160 launcher corrected the missing golfer clothing in the PGA TOUR 2027 test and the train rendering in Power Putt LIVE 2013. We tested short gameplay sequences at 1080p with simulated controls. Other Intel GPUs may behave differently.
-
-The NVIDIA and Radeon checks used the v156 game files before packaging, with simulated controls and temporary saves. We checked Auto, On and Off for all 40 games on both PCs. Full rounds, other CPU and GPU combinations and long-term score retention still need testing. Some PCs using the Batocera 2013+ image can show a black screen at launch. The standard PC image is another tested option. [Troubleshooting](#troubleshooting)
-
-- **GT LIVE 2018 and 2019** — The test PC with Radeon graphics showed a Cooling System icon before player selection. The cause is still under investigation. If you see it, include your PC model and Batocera image in your report.
-
-</details>
-
-<a id="online-install"></a>
-<a id="install-manually"></a>
-<a id="install-through-ports"></a>
-
-## Online Install (Recommended)
-
-1. Save [GTeeForeBatocera.sh](https://raw.githubusercontent.com/GTeeClubhouse/GTeeForeBatocera-Release/main/GTeeForeBatocera.sh) in `roms/ports/`.
-2. Select **Game Settings → Update Games Lists** to make the installer appear in Ports.
-3. Open **Ports → GTeeForeBatocera → Install / Update** and confirm.
-4. Once installation finishes, copy each **complete, extracted game folder** into `roms/goldentee/`. Keep `game.bin` and `pg_backup/` directly inside each [named game folder](#game-files).
-5. Wait for copying to finish, then open **Ports → GTeeForeBatocera → Scan for Games**.
-6. When the scan finishes, select **Game Settings → Update Games Lists** again. Launch your games from **GTee Fore Batocera**.
 
 <a id="ssh-or-local-terminal"></a>
 <a id="install-through-ssh-or-the-batocera-terminal"></a>
@@ -403,7 +392,7 @@ Remove personal details before uploading. Never post your CID, cardless ID or PI
 | A game was skipped | Check `system/logs/gtee/INSTALL.txt`, the folder name and version and the folder contents. Finish copying and run Ports again. |
 | Missing system or game | Confirm at least one game matched. Select **Game Settings → Update Games Lists**, then restart EmulationStation if needed. |
 | Existing file differs | GTee leaves unrecognized files in place. Check the path in `INSTALL.txt` and back up the named file before making changes. Try the latest signed update. Include the log if the warning repeats. |
-| Black screen or return to menu | Check `system/logs/gtee/LATEST.log` and the hardware notes above. |
+| Black screen or return to menu | Check `system/logs/gtee/LATEST.log`. |
 
 The download screen compares the saved package with the latest signed release. Choose **Install / Update** in Control Center to finish applying it. Let the scan finish so new games receive launcher files and artwork. The completion screen reports additions and skipped folders.
 
