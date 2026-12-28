@@ -23,7 +23,7 @@ GTee Fore Batocera finds your games, adds artwork and puts 40 supported editions
 
 ## Before you Begin
 
-- **Batocera 44** on a 64-bit x86 PC
+- **Batocera 44 or newer** on a 64-bit x86 PC
 - **4 GiB of free space** in addition to your games
 
 Open `/userdata/` on Batocera or `\\BATOCERA\share\` from Windows.
