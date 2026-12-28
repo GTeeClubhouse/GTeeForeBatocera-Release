@@ -26,7 +26,7 @@ GTee Fore Batocera finds your games, adds artwork and puts 40 supported editions
 - **Batocera 44 or newer** on a 64-bit x86 PC
 - **4 GiB of free space** in addition to your games
 
-Open `/userdata/` on Batocera or `\\BATOCERA\share\` from Windows.
+Open `/userdata/` on Batocera or `\\BATOCERA\share\` from Windows. The installer creates `roms/goldentee/` and `cabinetID/` automatically. Here's how the folders should look after you add a game.
 
 ```text
 roms/
@@ -38,8 +38,6 @@ roms/
         ├── game.bin
         └── pg_backup/
 ```
-
-Install first to create both folders automatically. Copy each **complete, extracted folder** into `goldentee/`. Keep all files, including `game.bin` and `pg_backup/` at the top level. After copying, run **Scan for Games** and refresh game lists.
 
 <details>
 <summary><strong>All 40 exact folder names and online availability</strong></summary>
@@ -115,9 +113,11 @@ The NVIDIA and Radeon checks used the v156 game files before packaging, with sim
 ## Online Install (Recommended)
 
 1. Save [GTeeForeBatocera.sh](https://raw.githubusercontent.com/GTeeClubhouse/GTeeForeBatocera-Release/main/GTeeForeBatocera.sh) in `roms/ports/`.
-2. Select **Game Settings → Update Games Lists**.
+2. Select **Game Settings → Update Games Lists** to make the installer appear in Ports.
 3. Open **Ports → GTeeForeBatocera → Install / Update** and confirm.
-4. Update game lists again. Launch a game from **GTee Fore Batocera**.
+4. Once installation finishes, copy each **complete, extracted game folder** into `roms/goldentee/`. Keep `game.bin` and `pg_backup/` directly inside each [named game folder](#game-files).
+5. Wait for copying to finish, then open **Ports → GTeeForeBatocera → Scan for Games**.
+6. When the scan finishes, select **Game Settings → Update Games Lists** again. Launch your games from **GTee Fore Batocera**.
 
 <a id="ssh-or-local-terminal"></a>
 <a id="install-through-ssh-or-the-batocera-terminal"></a>
@@ -132,7 +132,7 @@ Run this command once on the Batocera PC to install the Ports script and start t
 curl -qfsSL --proto '=https' --proto-redir '=https' --max-time 90 https://raw.githubusercontent.com/GTeeClubhouse/GTeeForeBatocera-Release/main/install.sh | /bin/sh
 ```
 
-After installation, select **Game Settings → Update Games Lists**.
+If GTeeForeBatocera is missing from Ports after installation, select **Game Settings → Update Games Lists**. Then follow [steps 4–6](#online-install-recommended) to copy your games, scan and update the game lists.
 
 [Review install.sh](https://raw.githubusercontent.com/GTeeClubhouse/GTeeForeBatocera-Release/main/install.sh)
 
@@ -148,11 +148,13 @@ After the first signed installation, this terminal command scans with your insta
 
 ## Offline Installer
 
-Copy all three files from the [same release](https://github.com/GTeeClubhouse/GTeeForeBatocera-Release/releases/latest) into `roms/ports/`. **Leave the ZIP compressed.** Follow steps 2–4 above.
+Copy all three files from the [same release](https://github.com/GTeeClubhouse/GTeeForeBatocera-Release/releases/latest) into `roms/ports/`. **Leave the installer ZIP compressed.**
 
 - [GTeeForeBatocera.sh](https://github.com/GTeeClubhouse/GTeeForeBatocera-Release/releases/latest/download/GTeeForeBatocera.sh)
 - [GTee-Batocera-44.zip](https://github.com/GTeeClubhouse/GTeeForeBatocera-Release/releases/latest/download/GTee-Batocera-44.zip)
 - [GTee-Fore-Batocera.json](https://github.com/GTeeClubhouse/GTeeForeBatocera-Release/releases/latest/download/GTee-Fore-Batocera.json)
+
+Follow [steps 2–6](#online-install-recommended) to install GTee, copy your extracted game folders, scan and update the game lists.
 
 <a id="gteenet"></a>
 
