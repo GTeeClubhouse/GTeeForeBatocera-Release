@@ -19,10 +19,12 @@ GTee Fore Batocera finds your games, adds artwork and puts 40 supported editions
 > **You must supply your own games.** Use only backups you legally own and have the right to use. No games, game data or original databases are included. GTee is independent of Incredible Technologies and the Batocera project.
 
 <a id="game-files"></a>
+<a id="requirements--folder-structure"></a>
 
-## Requirements & Folder Structure
+## Before you Begin
 
-**Batocera 44** on a 64-bit x86 PC · **ext4** data partition · **4 GiB free** beyond your games
+- **Batocera 44** on a 64-bit x86 PC
+- **4 GiB of free space** in addition to your games
 
 Open `/userdata/` on Batocera or `\\BATOCERA\share\` from Windows.
 
