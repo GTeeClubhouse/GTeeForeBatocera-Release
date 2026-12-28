@@ -38,7 +38,7 @@ Open `/userdata/` on Batocera or `\\BATOCERA\share\` from Windows.
 3. Open **Ports → GTeeForeBatocera → Install / Update** and confirm. The installer creates `roms/goldentee/` and `roms/goldentee/cabinetID/`.
 4. Once installation finishes, copy each **complete, extracted game folder** into `roms/goldentee/`.
 5. Wait for copying to finish, then open **Ports → GTeeForeBatocera → Scan for Games**.
-6. When the scan finishes, select **Game Settings → Update Games Lists** again. Launch your games from **GTee Fore Batocera**.
+6. When the scan finishes, select **Game Settings → Update Games Lists** again. Launch your games from **GTee Clubhouse**.
 
 <a id="game-files"></a>
 
