@@ -61,8 +61,6 @@ roms/
 <details>
 <summary><strong>All 40 exact folder names and online availability</strong></summary>
 
-Keep punctuation, spelling and repack suffixes exactly as shown. For years with two LIVE versions, the unmarked edition is Nighthawk. Both can coexist. Silver Strike X uses Bowling v3.05.05.
-
 | Series | Folder in `roms/goldentee/` | GTeeNET |
 | --- | --- | --- |
 | GT LIVE | `Golden Tee Live 2006 v1.00.48` | — |
