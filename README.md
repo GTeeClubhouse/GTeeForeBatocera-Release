@@ -6,9 +6,9 @@
 
 GTee Fore Batocera finds your games, adds artwork and puts 40 supported editions in one Batocera menu. Play offline with a trackball, mouse, controller or keyboard, or use GTeeNET for online play in four titles.
 
-**Latest Update:** [Added support for Intel iGPUs.](https://github.com/GTeeClubhouse/GTeeForeBatocera-Release/releases/latest)
+**Latest Update:** [Added GPU selection, hybrid graphics fixes and Developer Mode.](https://github.com/GTeeClubhouse/GTeeForeBatocera-Release/releases/latest)
 
-[Install](#online-install-recommended) · [GTeeNET](#gteenet) · [Control Center](#updates-and-new-games) · [Buttons](#launch-and-controls) · [All 45 settings](#system-settings) · [Support](#support)
+[Install](#online-install-recommended) · [GTeeNET](#gteenet) · [Control Center](#updates-and-new-games) · [Buttons](#launch-and-controls) · [All 46 settings](#system-settings) · [Support](#support)
 
 ## Support Development
 
@@ -30,6 +30,8 @@ GTee Fore Batocera finds your games, adds artwork and puts 40 supported editions
 <a id="install-through-ports"></a>
 
 ## Online Install (Recommended)
+
+**Updating from v160?** Keep your existing `GTeeForeBatocera.sh`. Open **Ports → GTeeForeBatocera → Install / Update** and confirm.
 
 Open `/userdata/` on Batocera or `\\BATOCERA\share\` from Windows.
 
@@ -189,6 +191,8 @@ Open **Ports → GTeeForeBatocera**. Before installation, only **Install / Updat
 | Scan for Games | Detect new folders and add artwork. Refresh game lists afterward. |
 | Game Library | Browse detected games. |
 | Show FPS | Toggle the frame counter for the next launch. |
+| Graphics Information | Check detected GPUs and the automatic selection. |
+| Developer Mode | Optional graphics tests. Enable, select **Refresh Tests**, choose a profile, then **Install Test** and **Run Test**. Tests run offline with temporary saves. Share `system/logs/gtee-checks/LATEST.log`. |
 | Uninstall GTee Clubhouse | Review removal, then choose an option below. |
 | Exit | Return to Ports. |
 
@@ -297,14 +301,15 @@ All 40 editions have a chart. In Arcade Collection, hold Help for three seconds,
 
 </details>
 <details>
-<summary><strong>Advanced Graphics · 10 settings</strong></summary>
+<summary><strong>Advanced Graphics · 11 settings</strong></summary>
 
 <img src="images/advanced-graphics.jpg" width="800" alt="Advanced Graphics settings in GTee Fore Batocera">
 
 | Setting | Choices | Auto | What it does |
 | --- | --- | --- | --- |
 | Render Resolution | 1280 × 720, 1920 × 1080 | Game profile | Change internal resolution only. PGA TOUR keeps a 1080p scene. |
-| Graphics Preset | Performance, Balanced, Quality | Game profile | Apply the preset below where supported. |
+| GPU Selection | Integrated, Dedicated | Auto | Auto usually uses the display GPU. Unsupported selections fall back to it, including Integrated when NVIDIA drives X11. |
+| Graphics Preset | Performance, Balanced, Quality, Original | Game profile | Apply a preset where supported. Original keeps the game's graphics defaults. |
 | Anti-Aliasing (MSAA) | Off, 2×, 4×, 8× | Preset or game | Smooth object edges. |
 | Texture Filtering | Off, Medium, High | Preset or game | Request 1×, 4× or 8× filtering. Actual levels vary by driver. |
 | Shadow Resolution | 1024, 2048, 4096 | Preset or game | Sharper shadows from LIVE 2014. LIVE 2014–17 cap at 2048. |
